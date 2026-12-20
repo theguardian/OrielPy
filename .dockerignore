@@ -1,0 +1,47 @@
+# Keep the released image free of local/runtime state and secrets.
+# The Dockerfile uses `COPY . .`, so anything not excluded here is baked
+# into the image shipped to users.
+
+# Version control
+.git
+.gitignore
+
+# Runtime data: config.ini (hashed admin password, API token, obscured
+# MySQL credentials), the SQLite database, and logs. These are created at
+# runtime (or mounted as a volume), never shipped in the image.
+data/
+
+# TLS material and stray databases that may be present locally
+*.db
+*.key
+*.crt
+*.pem
+keys/
+
+# Python caches / build artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Files that don't belong inside the image
+.dockerignore
+dockerfile
+Dockerfile
+README.md
+
+# IDE / editor / OS cruft
+.idea/
+.vscode/
+.DS_Store
+*~
+*.bak
+*.tmp
+*.project
+*.cproject
