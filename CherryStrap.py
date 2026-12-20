@@ -44,6 +44,9 @@ def main():
     p.add_option('--port',
                  dest = 'port', default = None,
                  help = "Force webinterface to listen on this port")
+    p.add_option('--host',
+                 dest = 'host', default = None,
+                 help = "Force webinterface to bind this host/address")
     p.add_option('--datadir',
                  dest = 'datadir', default = None,
                  help = "Path to the data directory")
@@ -108,6 +111,12 @@ def main():
     else:
         HTTP_PORT = int(cherrystrap.HTTP_PORT)
 
+    if options.host:
+        HTTP_HOST = str(options.host)
+        logger.info('Starting cherrystrap on forced host: %s' % HTTP_HOST)
+    else:
+        HTTP_HOST = cherrystrap.HTTP_HOST
+
     if cherrystrap.DAEMON:
         cherrystrap.daemonize()
 
@@ -124,7 +133,7 @@ def main():
     # Try to start the server.
     webStart.initialize({
                     'httpPort': HTTP_PORT,
-                    'httpHost': cherrystrap.HTTP_HOST,
+                    'httpHost': HTTP_HOST,
                     'httpRoot': cherrystrap.HTTP_ROOT,
                     'httpUser': cherrystrap.HTTP_USER,
                     'httpPass': cherrystrap.HTTP_PASS,
