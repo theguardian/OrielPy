@@ -36,21 +36,28 @@ WORKDIR /srv/orielpy
 # its version from version.txt (there is no .git in the image).
 COPY . .
 
+# Entrypoint fixes the (volume-mounted) data dir ownership, then drops to the
+# unprivileged user. Must be executable.
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+
 # Default to UTC so APScheduler/tzlocal start deterministically even though the
 # slim image carries no system tz files. The tzdata wheel (in requirements.txt)
 # backs zoneinfo, so you can override at runtime, e.g.
 # `docker run -e TZ=America/New_York ...`.
 ENV TZ=UTC
 
-# Run as an unprivileged user. The data directory (config, db, logs) lives
-# under the workdir, so it must be writable by that user. If you mount a
-# volume over /srv/orielpy/data, make it owned by uid 10001.
+# Create the unprivileged user the app runs as. The container starts as root
+# so the entrypoint can fix the mounted data dir's ownership; the entrypoint
+# then drops to this user (uid 10001) to run the app, so the app process is
+# never root. A volume mounted over /srv/orielpy/data is re-owned at startup.
 RUN useradd --create-home --uid 10001 orielpy \
     && mkdir -p /srv/orielpy/data \
     && chown -R orielpy:orielpy /srv/orielpy
-USER orielpy
 
 EXPOSE 5151
+
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
 
 # Bind all interfaces inside the container (the container boundary is the
 # isolation layer; publish the port with `docker run -p`). The app defaults
