@@ -158,10 +158,12 @@ class WebInterface(object):
     update.exposed = True
 
     # Safe to delete this def, it's just there as a reference
+    @require()
     def template(self):
         return serve_template(templatename="template.html", title="Template Reference")
     template.exposed=True
 
+    @require()
     def checkGithub(self):
         # Make sure this is requested via ajax
         request_type = cherrypy.request.headers.get('X-Requested-With')
@@ -176,6 +178,7 @@ class WebInterface(object):
         cherrystrap.IGNORE_UPDATES = False
     checkGithub.exposed = True
 
+    @require()
     def ignoreUpdates(self):
         # Make sure this is requested via ajax
         request_type = cherrypy.request.headers.get('X-Requested-With')
@@ -188,6 +191,7 @@ class WebInterface(object):
         cherrystrap.IGNORE_UPDATES = True
     ignoreUpdates.exposed = True
 
+    @require()
     def ajaxUpdate(self):
         # Make sure this is requested via ajax
         request_type = cherrypy.request.headers.get('X-Requested-With')
@@ -201,12 +205,14 @@ class WebInterface(object):
     ajaxUpdate.exposed = True
 
 
+    @require()
     def twitterStep1(self):
         cherrypy.response.headers['Cache-Control'] = "max-age=0,no-cache,no-store"
 
         return twitter_notifier._get_authorization()
     twitterStep1.exposed = True
 
+    @require()
     def twitterStep2(self, key):
         cherrypy.response.headers['Cache-Control'] = "max-age=0,no-cache,no-store"
         message={}
@@ -224,6 +230,7 @@ class WebInterface(object):
             return "Unable to verify key"
     twitterStep2.exposed = True
 
+    @require()
     def testTwitter(self):
         cherrypy.response.headers['Cache-Control'] = "max-age=0,no-cache,no-store"
 
