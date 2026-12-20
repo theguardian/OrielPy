@@ -9,7 +9,7 @@ import threading, time
 
 import cherrystrap
 
-from cherrystrap import logger, formatter
+from cherrystrap import logger, formatter, database
 from orielpy.subroutines import subroutines
 from orielpy.notifiers import twitter_notifier
 
@@ -86,9 +86,30 @@ class WebInterface(object):
         return serve_template(templatename="configrules.html", title="Configure Rules")
     configrules.exposed = True
 
+    @require()
     def downloadLog(self, logFile=None):
         message = {}
         if logFile:
+            # Only serve files the user has explicitly configured in the
+            # logpaths table. Serving an arbitrary caller-supplied path here
+            # allowed any client to read any file the process could read
+            # (path traversal / arbitrary file disclosure), so the requested
+            # path is validated against that whitelist before it is served.
+            allowed = set()
+            try:
+                myDB = database.SQLite_DBConnection()
+                for entry in myDB.select('SELECT LogPath from logpaths'):
+                    if entry['LogPath']:
+                        allowed.add(os.path.realpath(entry['LogPath']))
+            except Exception as e:
+                logger.error('Could not load configured log paths: %s' % e)
+
+            if os.path.realpath(logFile) not in allowed:
+                message['status'] = 'danger'
+                message['message'] = 'That log file is not in your configured log list'
+                logger.warn('Refused downloadLog for non-whitelisted path: %s' % logFile)
+                return serve_template(templatename="logs.html", title="Logs", message=message)
+
             try:
                 return serve_file(logFile, "application/x-download", "attachment")
             except Exception as e:
