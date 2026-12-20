@@ -1,0 +1,42 @@
+<%inherit file="base.html"/>
+<%!
+	import cherrystrap
+%>
+
+<%def name="headIncludes()">
+<title>${cherrystrap.APP_NAME}: ${title}</title>
+</%def>
+
+<%def name="body()">
+<div class="row justify-content-center mt-5">
+	<div class="col-sm-8 col-md-6 col-lg-4">
+		<div class="card shadow-sm">
+			<div class="card-body p-4">
+				<h1 class="h4 mb-4 text-center">${cherrystrap.APP_NAME}</h1>
+				<form method="post" action="/auth/login">
+					%if source:
+						<input type="hidden" name="source" value="${source | h}" />
+					%endif
+					<div class="form-floating mb-3">
+						<input type="text" name="username" value="${username | h}" class="form-control" id="inputUsername" placeholder="Username" autocomplete="username" autofocus>
+						<label for="inputUsername">Username</label>
+					</div>
+					<div class="form-floating mb-3">
+						<input type="password" name="password" class="form-control" id="inputPassword" placeholder="Password" autocomplete="current-password">
+						<label for="inputPassword">Password</label>
+					</div>
+					<button type="submit" class="btn btn-primary w-100">Login</button>
+				</form>
+			</div>
+		</div>
+	</div>
+</div>
+</%def>
+
+<%def name="javascriptIncludes()">
+<script>
+	%if msg:
+		$(".alerts").html('<div class="alert alert-warning mt-3">${msg | h}</div>').show();
+	%endif
+</script>
+</%def>

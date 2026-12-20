@@ -1,0 +1,251 @@
+<%!
+    import cherrystrap
+%>
+<%
+    theme = cherrystrap.HTTP_THEME or 'auto'
+    theme_icons = {'light': 'bi-sun-fill', 'dark': 'bi-moon-stars-fill', 'auto': 'bi-circle-half'}
+%>
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="${'light' if theme == 'auto' else theme}" data-theme-pref="${theme}">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="referrer" content="same-origin"/>
+    <meta name="color-scheme" content="light dark"/>
+    <link rel="icon" type="image/x-icon" href="/images/favicon.ico"/>
+
+    <script>
+      // Apply the colour mode before the stylesheets load so the page never
+      // flashes the wrong theme. "auto" follows the operating system setting,
+      // and keeps following it if that changes while the page is open.
+      (function () {
+        var root = document.documentElement;
+        var media = window.matchMedia('(prefers-color-scheme: dark)');
+        window.applyTheme = function () {
+          var pref = root.getAttribute('data-theme-pref');
+          root.setAttribute('data-bs-theme', pref === 'auto' ? (media.matches ? 'dark' : 'light') : pref);
+        };
+        window.applyTheme();
+        media.addEventListener('change', window.applyTheme);
+        // Also re-check when the tab comes back into view, in case the
+        // system setting changed while the page was in the background.
+        document.addEventListener('visibilitychange', window.applyTheme);
+      })();
+    </script>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css" integrity="sha384-nWN3KqaaVcbEsCjLSV+2jMjh62Iny/+mN3srM8TZeM8N6aj7eDl5wwYggjAJ4/sJ" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.datatables.net/3.1.8/css/dataTables.bootstrap5.min.css" integrity="sha384-U1pNamJDNTDR1CY4/ixpnaNtmTulyvABwnl1xRvbdzOyDQMfgYHlUlB31n3D6+y0" crossorigin="anonymous">
+    <style>
+      body { padding-top: 4.5rem; }
+      .ajaxMsg { position: fixed; bottom: 0; right: 0; margin: 0 1.5rem 0.5rem 0; z-index: 1080; max-width: 32rem; }
+      .theme-option .bi-check2 { visibility: hidden; }
+      .theme-option.active .bi-check2 { visibility: visible; }
+      /* Highlighted table rows that follow the colour mode (Bootstrap's
+         table-warning/table-danger stay light in dark mode). !important so
+         they win over the DataTables stripe shading. */
+      .table > tbody > tr.row-warning > * { box-shadow: inset 0 0 0 9999px var(--bs-warning-bg-subtle) !important; color: var(--bs-warning-text-emphasis) !important; }
+      .table > tbody > tr.row-danger > * { box-shadow: inset 0 0 0 9999px var(--bs-danger-bg-subtle) !important; color: var(--bs-danger-text-emphasis) !important; }
+    </style>
+    ${next.headIncludes()}
+</head>
+<body>
+    <!-- Confirmation modal, filled in from the data-u* attributes of the link that opens it -->
+    <div class="modal fade" id="defaultModal" tabindex="-1" aria-labelledby="defaultModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h1 class="modal-title fs-5" id="defaultModalLabel"></h1>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body"></div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <a class="btn btn-danger" id="modal-confirm" href="#"></a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="navbar navbar-expand-md fixed-top bg-dark border-bottom border-body" data-bs-theme="dark">
+      <div class="container">
+        <a class="navbar-brand" href="/">${cherrystrap.APP_NAME}</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+          <ul class="navbar-nav me-auto">
+            <li class="nav-item"><a class="nav-link" href="/logs">Logs</a></li>
+            <li class="nav-item"><a class="nav-link" href="/processes">Processes</a></li>
+          </ul>
+          <ul class="navbar-nav">
+            %if api_token:
+            <li class="nav-item dropdown">
+              <button class="nav-link dropdown-toggle" type="button" id="themeMenu" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Colour mode">
+                <i class="bi ${theme_icons.get(theme, 'bi-circle-half')}" id="themeIcon"></i>
+                <span class="d-md-none ms-1">Colour mode</span>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="themeMenu">
+                <li><button type="button" class="dropdown-item theme-option" data-theme-value="light" data-icon="bi-sun-fill"><i class="bi bi-sun-fill me-2"></i>Light<i class="bi bi-check2 ms-3 float-end"></i></button></li>
+                <li><button type="button" class="dropdown-item theme-option" data-theme-value="dark" data-icon="bi-moon-stars-fill"><i class="bi bi-moon-stars-fill me-2"></i>Dark<i class="bi bi-check2 ms-3 float-end"></i></button></li>
+                <li><button type="button" class="dropdown-item theme-option" data-theme-value="auto" data-icon="bi-circle-half"><i class="bi bi-circle-half me-2"></i>System<i class="bi bi-check2 ms-3 float-end"></i></button></li>
+              </ul>
+            </li>
+            %endif
+            <li class="nav-item dropdown">
+              <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Settings menu">
+                <i class="bi bi-gear-fill"></i>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" href="/config"><i class="bi bi-wrench me-2"></i>Settings</a></li>
+                <li><a class="dropdown-item" href="/configlogs"><i class="bi bi-card-list me-2"></i>Logs</a></li>
+                <li><a class="dropdown-item" href="/configrules"><i class="bi bi-signpost-split me-2"></i>Rules</a></li>
+                <li><a class="dropdown-item" href="/log"><i class="bi bi-journal-text me-2"></i>Log Viewer</a></li>
+                %if cherrystrap.LOGIN_STATUS:
+                  <li><a class="dropdown-item" href="/auth/logout"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                %elif cherrystrap.HTTP_USER != "":
+                  <li><a class="dropdown-item" href="/auth/login"><i class="bi bi-box-arrow-in-right me-2"></i>Login</a></li>
+                %endif
+                <li><hr class="dropdown-divider"></li>
+                <li><h6 class="dropdown-header">Server</h6></li>
+                %if cherrystrap.GIT_ENABLED:
+                  <li><button type="button" class="dropdown-item" onclick="checkUpdates()"><i class="bi bi-arrow-repeat me-2"></i>Check for Updates</button></li>
+                %endif
+                <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#defaultModal"
+                  data-utitle="Restart?"
+                  data-ubody="Are you sure you want to restart ${cherrystrap.APP_NAME}?"
+                  data-uhref="/restart"
+                  data-uconfirm="Restart"><i class="bi bi-arrow-clockwise me-2"></i>Restart</a></li>
+                <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#defaultModal"
+                  data-utitle="Shutdown?"
+                  data-ubody="Are you sure you want to shut down ${cherrystrap.APP_NAME}?"
+                  data-uhref="/shutdown"
+                  data-uconfirm="Shutdown"><i class="bi bi-power me-2"></i>Shutdown</a></li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container">
+      <div class="alerts" style="display:none;"></div>
+      ${next.body()}
+    </main>
+    <div class="ajaxMsg"></div>
+
+  <script src="https://code.jquery.com/jquery-4.1.0.min.js" integrity="sha384-UGSi5euAzE1p4sK41+yKs3vtdPcidmaW6fY2NUITZkjIPyMVUUYB/BV4A5Oa8uu2" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+  <script src="https://cdn.datatables.net/3.1.8/js/dataTables.min.js" integrity="sha384-db9oumPM423EegB6BjeUhpz9Z4frvJn1awTYn6d+g4tWBZR2yCZJapTLThWOLHCd" crossorigin="anonymous"></script>
+  <script src="https://cdn.datatables.net/3.1.8/js/dataTables.bootstrap5.min.js" integrity="sha384-2JCJ65zPWIsFF9Flk2ZSwukEbtRkZygX6+sTerFFqbL7dwPDVsMf2FR3r3XDAub0" crossorigin="anonymous"></script>
+  <script>
+    // Send the API token as a request header so it never appears in URLs
+    // (URLs leak into access logs, proxy logs, history and Referer headers).
+    // Pages served to visitors who are not logged in carry no token.
+    // DataTables 3 makes its own requests rather than using jQuery's, so
+    // tables pass API_HEADERS explicitly (see dataTableAjax).
+    var API_HEADERS = { 'X-API-Token': '${api_token}' };
+    $.ajaxSetup({ headers: API_HEADERS });
+
+    // The ajax option for a server-side DataTable reading an API endpoint.
+    function dataTableAjax(url) {
+      return { url: url, type: 'GET', headers: API_HEADERS };
+    }
+
+    // ---- Status messages -------------------------------------------------
+    // The API reports status "success", "warning" or "error"; Bootstrap has
+    // no alert-error, so map it to alert-danger.
+    function alertClass(status) {
+      return 'alert-' + (status === 'error' ? 'danger' : status);
+    }
+
+    function showBusy() {
+      $('.ajaxMsg').html('<div class="alert alert-warning d-flex align-items-center gap-2">' +
+        '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span><span>Working&hellip;</span></div>').stop(true, true).show();
+    }
+
+    // Show a message as text, so nothing in it is interpreted as HTML.
+    function showMessage(status, text) {
+      var $alert = $('<div class="alert"></div>').addClass(alertClass(status)).text(text);
+      $('.ajaxMsg').stop(true, true).empty().append($alert).show().fadeOut(5000);
+    }
+
+    // Handlers for $.ajax calls that answer with {"status": ..., "message": ...}
+    function apiSuccess(data) {
+      var message = typeof data === 'string' ? JSON.parse(data) : data;
+      showMessage(message.status, message.message);
+    }
+
+    function apiError(xhr, textStatus, errorThrown) {
+      showMessage('error', textStatus + ': ' + errorThrown);
+    }
+
+    // ---- Colour mode -----------------------------------------------------
+    function markTheme(pref) {
+      $('.theme-option').each(function () {
+        var active = $(this).data('theme-value') === pref;
+        $(this).toggleClass('active', active).attr('aria-pressed', active);
+        if (active) {
+          $('#themeIcon').attr('class', 'bi ' + $(this).data('icon'));
+        }
+      });
+    }
+
+    // Switch the page now, then save the choice to the server's config.
+    function setTheme(pref) {
+      document.documentElement.setAttribute('data-theme-pref', pref);
+      window.applyTheme();
+      markTheme(pref);
+      $('#httpTheme').val(pref);
+      $.ajax({ url: '/api/v1/settings', type: 'PUT', data: { httpTheme: pref }, error: apiError });
+    }
+
+    $(function () {
+      markTheme(document.documentElement.getAttribute('data-theme-pref'));
+      $('.theme-option').on('click', function () {
+        setTheme($(this).data('theme-value'));
+      });
+    });
+
+    // ---- Server actions --------------------------------------------------
+    document.getElementById('defaultModal').addEventListener('show.bs.modal', function (event) {
+      var link = $(event.relatedTarget);
+      var modal = $(this);
+      modal.find('.modal-title').text(link.data('utitle'));
+      modal.find('.modal-body').text(link.data('ubody'));
+      modal.find('#modal-confirm').text(link.data('uconfirm')).attr('href', link.data('uhref'));
+    });
+
+    function dismissAjax() {
+      $(".ajaxMsg").hide();
+      $.ajax({ type: "GET", url: "/ignoreUpdates" });
+      return false;
+    }
+
+    function checkUpdates() {
+      $.ajax({
+        type: "GET",
+        url: "/checkGithub",
+        beforeSend: showBusy,
+        success: function () {
+          $(".ajaxMsg").load("/ajaxUpdate");
+        },
+        error: apiError
+      });
+      return false;
+    }
+
+  % if cherrystrap.GIT_ENABLED and cherrystrap.GIT_LOCAL != cherrystrap.GIT_UPSTREAM and cherrystrap.COMMITS_BEHIND > 0 and not cherrystrap.IGNORE_UPDATES and api_token:
+    $(".ajaxMsg").html(`
+      <div class="alert alert-info">
+        A <a class="alert-link" href="https://github.com/${cherrystrap.GIT_USER}/${cherrystrap.GIT_REPO}/compare/${cherrystrap.GIT_LOCAL}...${cherrystrap.GIT_UPSTREAM}">
+        newer version</a> of ${cherrystrap.APP_NAME} is available.
+        You're ${cherrystrap.COMMITS_BEHIND} commits behind.
+        <a class="alert-link" href="/update">Update</a> or <a class="alert-link" href="#" onclick="return dismissAjax()">Dismiss</a>
+      </div>
+    `).show();
+  % endif
+  </script>
+  ${next.javascriptIncludes()}
+</body>
+</html>

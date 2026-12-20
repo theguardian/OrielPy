@@ -22,7 +22,10 @@ def check_setting_int(config, cfg_name, item_name, def_val):
             config[cfg_name][item_name] = my_val
             logger.warn("Bad value for %s in config.ini. Reverting to default" % item_name)
         except:
-            config[cfg_name] = {}
+            # Create the section only if it is missing: replacing an existing
+            # one would drop every setting already in it.
+            if cfg_name not in config:
+                config[cfg_name] = {}
             config[cfg_name][item_name] = my_val
             logger.error("Bad default value for %s. Application may break" % item_name)
     logger.debug(item_name + " -> " + str(my_val))
@@ -40,7 +43,10 @@ def check_setting_bool(config, cfg_name, item_name, def_val):
             config[cfg_name][item_name] = ast.literal_eval(my_val)
             logger.warn("Bad value for %s in config.ini. Reverting to default" % item_name)
         except:
-            config[cfg_name] = {}
+            # Create the section only if it is missing: replacing an existing
+            # one would drop every setting already in it.
+            if cfg_name not in config:
+                config[cfg_name] = {}
             config[cfg_name][item_name] = my_val
             logger.error("Bad default value for %s. Application may break" % item_name)
     logger.debug(item_name + " -> " + str(my_val))
@@ -58,7 +64,10 @@ def check_setting_str(config, cfg_name, item_name, def_val):
             config[cfg_name][item_name] = ast.literal_eval(my_val)
             logger.warn("Bad value for %s in config.ini. Reverting to default" % item_name)
         except:
-            config[cfg_name] = {}
+            # Create the section only if it is missing: replacing an existing
+            # one would drop every setting already in it.
+            if cfg_name not in config:
+                config[cfg_name] = {}
             config[cfg_name][item_name] = my_val
             logger.error("Bad default value for %s. Application may break" % item_name)
     logger.debug(item_name + " -> " + str(my_val))

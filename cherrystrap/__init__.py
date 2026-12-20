@@ -62,7 +62,12 @@ LAUNCH_BROWSER = False
 HTTP_USER = None
 HTTP_PASS = None
 HTTP_LOOK = None
+HTTP_THEME = None
 API_TOKEN = None
+
+# The interface shipped with the app, and the colour modes it understands.
+DEFAULT_LOOK = 'bootstrap5'
+THEME_MODES = ('auto', 'light', 'dark')
 
 DATABASE_TYPE = None
 MYSQL_HOST = None
@@ -88,7 +93,7 @@ def initialize():
 
         global __INITIALIZED__, FULL_PATH, PROG_DIR, LOGLEVEL, DAEMON, \
         DATADIR, CONFIGFILE, CFG, LOGDIR, APP_NAME, HTTP_HOST, HTTP_PORT, \
-        HTTP_USER, HTTP_PASS, HTTP_ROOT, HTTP_LOOK, VERIFY_SSL, \
+        HTTP_USER, HTTP_PASS, HTTP_ROOT, HTTP_LOOK, HTTP_THEME, VERIFY_SSL, \
         LAUNCH_BROWSER, HTTPS_ENABLED, HTTPS_KEY, HTTPS_CERT, API_TOKEN, \
         DATABASE_TYPE, MYSQL_HOST, MYSQL_PORT, MYSQL_USER, MYSQL_PASS, \
         GIT_ENABLED, GIT_PATH, GIT_BRANCH, GIT_USER, GIT_STARTUP, GIT_INTERVAL, \
@@ -171,7 +176,16 @@ def initialize():
 
         HTTP_USER = check_setting_str(CFG, 'Interface', 'httpUser', '')
         HTTP_PASS = check_setting_str(CFG, 'Interface', 'httpPass', '')
-        HTTP_LOOK = check_setting_str(CFG, 'Interface', 'httpLook', 'bootstrap3')
+        HTTP_LOOK = check_setting_str(CFG, 'Interface', 'httpLook', DEFAULT_LOOK)
+        # Configs written by 4.0 and earlier name the retired bootstrap3 or
+        # bootstrap4 interfaces; fall back to the shipped one if the saved
+        # interface folder no longer exists.
+        if not os.path.isdir(os.path.join(PROG_DIR, 'static', 'interfaces', HTTP_LOOK)):
+            logger.info("Interface '%s' not found; using '%s'" % (HTTP_LOOK, DEFAULT_LOOK))
+            HTTP_LOOK = DEFAULT_LOOK
+        HTTP_THEME = check_setting_str(CFG, 'Interface', 'httpTheme', 'auto')
+        if HTTP_THEME not in THEME_MODES:
+            HTTP_THEME = 'auto'
         API_TOKEN = check_setting_str(CFG, 'Interface', 'apiToken', uuid.uuid4().hex)
 
         DATABASE_TYPE = check_setting_str(CFG, 'Database', 'dbType', '')
@@ -322,6 +336,7 @@ def config_write():
     new_config['Interface']['httpUser'] = HTTP_USER
     new_config['Interface']['httpPass'] = HTTP_PASS
     new_config['Interface']['httpLook'] = HTTP_LOOK
+    new_config['Interface']['httpTheme'] = HTTP_THEME
     new_config['Interface']['apiToken'] = API_TOKEN
 
     new_config['Database'] = {}
