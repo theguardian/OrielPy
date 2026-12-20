@@ -84,7 +84,7 @@ $(document).ready(function() {
 
 function loadRules()
   {
-    $.getJSON('/api/v1/rules?token=${cherrystrap.API_TOKEN}', function(data) {
+    $.getJSON('/api/v1/rules', function(data) {
       var i=0;
       $("#rulesTable").find("tr:gt(0)").remove();
       $.each(data, function(i, item) {
@@ -117,7 +117,7 @@ function loadRules()
   $("#add_rule_form").submit(function() {
     var formData = $("#add_rule_form").serialize();
     $.ajax({
-        url: "/api/v1/rules?token=${cherrystrap.API_TOKEN}",
+        url: "/api/v1/rules",
         type: "POST",
         data: formData,
         beforeSend: function() {
@@ -139,7 +139,7 @@ function loadRules()
 function removeRule(object)
   {
     $.ajax({
-        url: "/api/v1/rules?token=${cherrystrap.API_TOKEN}&id="+object.id,
+        url: "/api/v1/rules?id="+object.id,
         type: "DELETE",
         beforeSend: function() {
             $(".ajaxMsg").html('<div class="alert alert-warning"><img src="images/ajax-loader.gif"/></div>').show();
@@ -156,17 +156,17 @@ function removeRule(object)
   }
 
   var logList;
-  $.getJSON('/api/v1/logs?token=${cherrystrap.API_TOKEN}', function(data){
+  $.getJSON('/api/v1/logs', function(data){
       logList = data;
   });
 
   var diskList;
-  $.getJSON('/api/v1/diskio?token=${cherrystrap.API_TOKEN}', function(data){
+  $.getJSON('/api/v1/diskio', function(data){
       diskList = data;
   });
 
   var partitionList;
-  $.getJSON('/api/v1/partitions?token=${cherrystrap.API_TOKEN}', function(data){
+  $.getJSON('/api/v1/partitions', function(data){
       partitionList = data;
   });
 

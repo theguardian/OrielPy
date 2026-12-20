@@ -168,7 +168,7 @@
 	})
 
 	function getDiskIO() {
-		$.getJSON('/api/v1/diskio?token=${cherrystrap.API_TOKEN}', function(data) {
+		$.getJSON('/api/v1/diskio', function(data) {
 			$.each(data, function(i, item) {
 				$('#diskName'+i).empty().html(data[i].diskId);
 				$('#diskio'+i).removeClass('progress-bar-success');
@@ -183,7 +183,7 @@
 	}
 
 	function getCPUload() {
-		$.getJSON('/api/v1/cpuload?token=${cherrystrap.API_TOKEN}', function(data) {
+		$.getJSON('/api/v1/cpuload', function(data) {
 	    $.each(data, function(i, item) {
 				$('#cpuload'+i).removeClass('progress-bar-success progress-bar-warning progress-bar-danger');
 				$('#cpuload'+i).addClass(progressClass(data[i].cpuPercent));
@@ -195,7 +195,7 @@
 	}
 
 	function getSysFiles() {
-		$.getJSON('/api/v1/sysfiles?token=${cherrystrap.API_TOKEN}', function(data) {
+		$.getJSON('/api/v1/sysfiles', function(data) {
 				$('#cpuTemp').removeClass('progress-bar-success progress-bar-warning progress-bar-danger');
 				$('#cpuFan').removeClass('progress-bar-success progress-bar-warning progress-bar-danger');
 				$('#sysTemp').removeClass('progress-bar-success progress-bar-warning progress-bar-danger');
@@ -220,7 +220,7 @@
 	}
 
 	function getMemLoad() {
-		$.getJSON('/api/v1/memload?token=${cherrystrap.API_TOKEN}', function(data) {
+		$.getJSON('/api/v1/memload', function(data) {
 				$('#ram').removeClass('progress-bar-success progress-bar-warning progress-bar-danger');
 				$('#ram').addClass(progressClass(data.memPercent));
 				$('#ram').attr('aria-valuenow', data.memPercent);
@@ -230,7 +230,7 @@
 	}
 
 	function getSwapLoad() {
-		$.getJSON('/api/v1/swapload?token=${cherrystrap.API_TOKEN}', function(data) {
+		$.getJSON('/api/v1/swapload', function(data) {
 				$('#swap').removeClass('progress-bar-success progress-bar-warning progress-bar-danger');
 				$('#swap').addClass(progressClass(data.swapPercent));
 				$('#swap').attr('aria-valuenow', data.swapPercent);
@@ -240,7 +240,7 @@
 	}
 
 	function getPartitions() {
-		$.getJSON('/api/v1/partitions?token=${cherrystrap.API_TOKEN}', function(data) {
+		$.getJSON('/api/v1/partitions', function(data) {
 	    $.each(data, function(i, item) {
 				$('#partition'+i).removeClass('progress-bar-success progress-bar-warning progress-bar-danger');
 				$('#partition'+i).addClass(progressClass(data[i].percent));
@@ -253,7 +253,7 @@
 	}
 
 	function getNetworkLoad() {
-		$.getJSON('/api/v1/networkload?token=${cherrystrap.API_TOKEN}', function(data) {
+		$.getJSON('/api/v1/networkload', function(data) {
 				$('#netRx').removeClass('progress-bar-success progress-bar-warning progress-bar-danger');
 				$('#netTx').removeClass('progress-bar-success progress-bar-warning progress-bar-danger');
 				$('#netRx').addClass(progressClass(data.downloadPercent));

@@ -387,7 +387,7 @@
 <%def name="javascriptIncludes()">
 <script>
 
-  $.getJSON('/api/v1/settings?token=${cherrystrap.API_TOKEN}', function(data) {
+  $.getJSON('/api/v1/settings', function(data) {
     $.each(data['server'], function(key, value) {
 
       if ($('#'+key).attr('type') == 'text' || $('#'+key).attr('type') == 'password') {
@@ -612,7 +612,7 @@
     });
     var formData = $("#config_form").serialize();
     $.ajax({
-        url: "/api/v1/settings?token=${cherrystrap.API_TOKEN}",
+        url: "/api/v1/settings",
         type: "PUT",
         // contentType: "application/json; charset=utf-8",
         // dataType: "json",
