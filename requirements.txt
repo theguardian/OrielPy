@@ -17,6 +17,11 @@ python-twitter==3.5
 pytz==2026.6
 requests==2.34.2
 requests-oauthlib==2.0.0
+# setuptools provides the distutils compatibility shim that the legacy
+# oauth2 dependency imports at import time. distutils was removed from the
+# stdlib in Python 3.12, so without this the app fails to start on the
+# python:3.13 image (ModuleNotFoundError: No module named 'distutils').
+setuptools==84.2.1
 simplejson==4.3.0
 six==1.17.0
 tzdata==2026.6
