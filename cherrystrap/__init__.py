@@ -292,7 +292,7 @@ def daemonize():
     if PIDFILE:
         pid = str(os.getpid())
         logger.debug(u"Writing PID " + pid + " to " + str(PIDFILE))
-        file(PIDFILE, 'w').write("%s\n" % pid)
+        open(PIDFILE, 'w').write("%s\n" % pid)
 
 def launch_browser(host, port, root):
     if host == '0.0.0.0':

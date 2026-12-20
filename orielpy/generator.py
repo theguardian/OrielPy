@@ -82,7 +82,7 @@ def health(notify=True):
 
 		elif flag == "CPU Temperature":
 			try:
-				for key, value in json_sysfiles.iteritems():
+				for key, value in json_sysfiles.items():
 					if key == "cpuTemp":
 						cpu_temp = value
 					elif key == "cpuTempPercent":
@@ -115,7 +115,7 @@ def health(notify=True):
 
 		elif flag == "System Temperature":
 			try:
-				for key, value in json_sysfiles.iteritems():
+				for key, value in json_sysfiles.items():
 					if key == "sysTemp":
 						sys_temp = value
 					elif key == "sysTempPercent":
@@ -148,7 +148,7 @@ def health(notify=True):
 
 		elif flag == "CPU Fan Speed":
 			try:
-				for key, value in json_sysfiles.iteritems():
+				for key, value in json_sysfiles.items():
 					if key == "cpuFan":
 						cpu_fan = value
 					elif key == "cpuFanPercent":
@@ -181,7 +181,7 @@ def health(notify=True):
 
 		elif flag == "System Fan Speed":
 			try:
-				for key, value in json_sysfiles.iteritems():
+				for key, value in json_sysfiles.items():
 					if key == "sysFan":
 						sys_fan = value
 					elif key == "sysFanPercent":
@@ -214,7 +214,7 @@ def health(notify=True):
 
 		elif flag == "Network Rx Rate":
 			try:
-				for key, value in json_networking.iteritems():
+				for key, value in json_networking.items():
 					if key == "downloadRate":
 						if "kB/s" in value:
 							rx_rate = 0
@@ -250,7 +250,7 @@ def health(notify=True):
 
 		elif flag == "Network Tx Rate":
 			try:
-				for key, value in json_networking.iteritems():
+				for key, value in json_networking.items():
 					if key == "uploadRate":
 						if "kB/s" in value:
 							tx_rate = 0
@@ -286,7 +286,7 @@ def health(notify=True):
 
 		elif flag == "RAM Free Space":
 			try:
-				for key, value in json_mem.iteritems():
+				for key, value in json_mem.items():
 					if key == "memFree":
 						mem_free = value
 					elif key == "memPercent":
@@ -319,7 +319,7 @@ def health(notify=True):
 
 		elif flag == "Swap Memory Free Space":
 			try:
-				for key, value in json_swap.iteritems():
+				for key, value in json_swap.items():
 					if key == "swapFree":
 						swap_free = value
 					elif key == "swapPercent":
