@@ -38,6 +38,8 @@ TWITTER_ENABLED = False
 TWITTER_TOKEN = None
 TWITTER_SECRET = None
 TWITTER_PREFIX = None
+TWITTER_CONSUMER_KEY = None
+TWITTER_CONSUMER_SECRET = None
 
 def injectVarCheck(CFG):
 
@@ -49,7 +51,8 @@ def injectVarCheck(CFG):
     NOTIFICATION_TYPE, NOTIFICATION_FREQUENCY, NOTIFICATION_UNITS, \
     NOTIFICATION_CRON, NOTIFY_NOMINAL, \
     LOGGER_TYPE, LOGGER_FREQUENCY, LOGGER_UNITS, LOGGER_CRON, \
-    TWITTER_ENABLED, TWITTER_TOKEN, TWITTER_SECRET, TWITTER_PREFIX
+    TWITTER_ENABLED, TWITTER_TOKEN, TWITTER_SECRET, TWITTER_PREFIX, \
+    TWITTER_CONSUMER_KEY, TWITTER_CONSUMER_SECRET
 
     CheckSection(CFG, 'System')
     CheckSection(CFG, 'Notifications')
@@ -87,6 +90,8 @@ def injectVarCheck(CFG):
     TWITTER_TOKEN = check_setting_str(CFG, 'Notifications', 'twitterToken', '')
     TWITTER_SECRET = check_setting_str(CFG, 'Notifications', 'twitterSecret', '')
     TWITTER_PREFIX = check_setting_str(CFG, 'Notifications', 'twitterPrefix', 'OrielPy')
+    TWITTER_CONSUMER_KEY = check_setting_str(CFG, 'Notifications', 'twitterConsumerKey', '')
+    TWITTER_CONSUMER_SECRET = check_setting_str(CFG, 'Notifications', 'twitterConsumerSecret', '')
 
     LOGGER_TYPE = check_setting_str(CFG, 'Logger', 'loggerType', 'disabled')
     LOGGER_FREQUENCY = check_setting_int(CFG, 'Logger', 'loggerFrequency', 0)
@@ -146,7 +151,9 @@ def injectApiConfigGet():
             "twitterEnabled": TWITTER_ENABLED,
             "twitterToken": TWITTER_TOKEN,
             "twitterSecret": TWITTER_SECRET,
-            "twitterPrefix": TWITTER_PREFIX
+            "twitterPrefix": TWITTER_PREFIX,
+            "twitterConsumerKey": TWITTER_CONSUMER_KEY,
+            "twitterConsumerSecret": TWITTER_CONSUMER_SECRET
         },
         "logger": {
             "loggerType": LOGGER_TYPE,
@@ -167,7 +174,8 @@ def injectApiConfigPut(kwargs, errorList):
     NOTIFICATION_TYPE, NOTIFICATION_FREQUENCY, NOTIFICATION_UNITS, \
     NOTIFICATION_CRON, NOTIFY_NOMINAL, \
     LOGGER_TYPE, LOGGER_FREQUENCY, LOGGER_UNITS, LOGGER_CRON, \
-    TWITTER_ENABLED, TWITTER_TOKEN, TWITTER_SECRET, TWITTER_PREFIX
+    TWITTER_ENABLED, TWITTER_TOKEN, TWITTER_SECRET, TWITTER_PREFIX, \
+    TWITTER_CONSUMER_KEY, TWITTER_CONSUMER_SECRET
 
     if 'cpuInfoPath' in kwargs:
         CPU_INFO_PATH = kwargs.pop('cpuInfoPath', '/proc/cpuinfo')
@@ -305,6 +313,10 @@ def injectApiConfigPut(kwargs, errorList):
         TWITTER_SECRET = kwargs.pop('twitterSecret', '')
     if 'twitterPrefix' in kwargs:
         TWITTER_PREFIX = kwargs.pop('twitterPrefix', 'OrielPy')
+    if 'twitterConsumerKey' in kwargs:
+        TWITTER_CONSUMER_KEY = kwargs.pop('twitterConsumerKey', '')
+    if 'twitterConsumerSecret' in kwargs:
+        TWITTER_CONSUMER_SECRET = kwargs.pop('twitterConsumerSecret', '')
     if 'loggerType' in kwargs:
         LOGGER_TYPE = kwargs.pop('loggerType', 'disabled')
     if 'loggerFrequency' in kwargs:
@@ -355,6 +367,8 @@ def injectVarWrite(new_config):
     new_config['Notifications']['twitterToken'] = TWITTER_TOKEN
     new_config['Notifications']['twitterSecret'] = TWITTER_SECRET
     new_config['Notifications']['twitterPrefix'] = TWITTER_PREFIX
+    new_config['Notifications']['twitterConsumerKey'] = TWITTER_CONSUMER_KEY
+    new_config['Notifications']['twitterConsumerSecret'] = TWITTER_CONSUMER_SECRET
 
     new_config['Logger'] = {}
     new_config['Logger']['loggerType'] = LOGGER_TYPE

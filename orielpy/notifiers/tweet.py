@@ -15,9 +15,8 @@ import twitter
 
 class TwitterNotifier:
 
-    consumer_key = "ZUJt6TLfdoDx5MBZLCOFKQ"
-    consumer_secret = "9gS5c4AAdhk6YSkL5F4E67Xclyao6GRDnXQKWCAw"
-
+    # The Twitter application (consumer) key/secret are supplied per install
+    # via the configuration (Settings > Notifications), not hardcoded here.
     REQUEST_TOKEN_URL = 'https://api.twitter.com/oauth/request_token'
     ACCESS_TOKEN_URL  = 'https://api.twitter.com/oauth/access_token'
     AUTHORIZATION_URL = 'https://api.twitter.com/oauth/authorize'
@@ -30,10 +29,20 @@ class TwitterNotifier:
     def test_notify(self):
         return self._notifyTwitter("This is a test notification from OrielPy / " + formatter.now(), force=True)
 
+    def _credentials_configured(self):
+        if not orielpy.TWITTER_CONSUMER_KEY or not orielpy.TWITTER_CONSUMER_SECRET:
+            logger.error('Twitter consumer key/secret are not configured; '
+                         'set them under Settings > Notifications.')
+            return False
+        return True
+
     def _get_authorization(self):
 
+        if not self._credentials_configured():
+            return None
+
         signature_method_hmac_sha1 = oauth.SignatureMethod_HMAC_SHA1() #@UnusedVariable
-        oauth_consumer             = oauth.Consumer(key=self.consumer_key, secret=self.consumer_secret)
+        oauth_consumer             = oauth.Consumer(key=orielpy.TWITTER_CONSUMER_KEY, secret=orielpy.TWITTER_CONSUMER_SECRET)
         oauth_client               = oauth.Client(oauth_consumer)
 
         logger.info('Requesting temp token from Twitter')
@@ -51,6 +60,9 @@ class TwitterNotifier:
             return self.AUTHORIZATION_URL+"?oauth_token="+ request_token.get('oauth_token')
 
     def _get_credentials(self, key):
+        if not self._credentials_configured():
+            return False
+
         request_token = {}
 
         request_token['oauth_token'] = orielpy.TWITTER_TOKEN
@@ -63,7 +75,7 @@ class TwitterNotifier:
         logger.info('Generating and signing request for an access token using key '+key)
 
         signature_method_hmac_sha1 = oauth.SignatureMethod_HMAC_SHA1() #@UnusedVariable
-        oauth_consumer             = oauth.Consumer(key=self.consumer_key, secret=self.consumer_secret)
+        oauth_consumer             = oauth.Consumer(key=orielpy.TWITTER_CONSUMER_KEY, secret=orielpy.TWITTER_CONSUMER_SECRET)
         logger.info('oauth_consumer: '+str(oauth_consumer))
         oauth_client  = oauth.Client(oauth_consumer, token)
         logger.info('oauth_client: '+str(oauth_client))
@@ -87,8 +99,11 @@ class TwitterNotifier:
 
     def _send_tweet(self, message=None):
 
-        username=self.consumer_key
-        password=self.consumer_secret
+        if not self._credentials_configured():
+            return False
+
+        username=orielpy.TWITTER_CONSUMER_KEY
+        password=orielpy.TWITTER_CONSUMER_SECRET
         access_token_key=orielpy.TWITTER_TOKEN
         access_token_secret=orielpy.TWITTER_SECRET
 
