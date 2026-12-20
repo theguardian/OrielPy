@@ -153,7 +153,7 @@
 <%def name="javascriptIncludes()">
 <script>
 	%if msg:
-		$(".alerts").html("<div class=\"alert alert-warning\">${msg}</div>").show();
+		$(".alerts").html("<div class=\"alert alert-warning\">${msg | h}</div>").show();
 	%endif
 
 	$('#serverImg').popover({
