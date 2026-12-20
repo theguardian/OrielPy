@@ -3,6 +3,7 @@
 
 import re
 import os
+import shlex
 import tarfile
 import platform
 import subprocess
@@ -15,7 +16,7 @@ from cherrystrap import logger
 def runGit(args):
 
     if cherrystrap.GIT_PATH:
-        git_locations = ['"' + cherrystrap.GIT_PATH + '"']
+        git_locations = [cherrystrap.GIT_PATH]
     else:
         git_locations = ['git']
 
@@ -25,21 +26,23 @@ def runGit(args):
     output = err = None
 
     for cur_git in git_locations:
-        cmd = cur_git + ' ' + args
+        # Build an argument list and run without a shell, so neither the git
+        # path nor the arguments can be interpreted by the shell.
+        cmd = [cur_git] + shlex.split(args)
 
         try:
-            logger.debug('Trying to execute: "' + cmd + '" with shell in ' + cherrystrap.PROG_DIR)
-            p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, shell=True, cwd=cherrystrap.PROG_DIR)
+            logger.debug('Trying to execute: "' + ' '.join(cmd) + '" in ' + cherrystrap.PROG_DIR)
+            p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, cwd=cherrystrap.PROG_DIR)
             output, err = p.communicate()
             output = output.decode('utf-8').strip()
 
             logger.debug('Git output: ' + output)
         except OSError:
-            logger.debug('Command failed: %s', cmd)
+            logger.debug('Command failed: %s', ' '.join(cmd))
             continue
 
         if 'not found' in output or "not recognized as an internal or external command" in output:
-            logger.debug('Unable to find git with command ' + cmd)
+            logger.debug('Unable to find git with command ' + ' '.join(cmd))
             output = None
         elif 'fatal:' in output or err:
             logger.error('Git returned bad info. Are you sure this is a git installation?')

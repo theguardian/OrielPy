@@ -7,7 +7,7 @@ runtime commands like daemonizing, restarting, and shutting down the web app.
 
 from __future__ import with_statement
 
-import os, sys, subprocess, threading, cherrypy, datetime, uuid
+import os, sys, shutil, subprocess, threading, cherrypy, datetime, uuid
 
 from configobj import ConfigObj
 from apscheduler.schedulers.background import BackgroundScheduler
@@ -131,19 +131,12 @@ def initialize():
 
         # Attempt to find location of git in this environment
         if GIT_EXISTS:
-            output = err = None
-            cmd = 'which git'
-            try:
-                logger.debug('Trying to execute: "' + cmd + '" with shell in ' + os.getcwd())
-                p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, shell=True, cwd=os.getcwd())
-                output, err = p.communicate()
-                output = output.decode('utf-8').strip()
-                logger.debug('Git output: ' + output)
-            except OSError:
-                logger.debug('Command failed: %s', cmd)
+            # Locate the git executable without invoking a shell.
+            output = shutil.which('git') or ''
+            logger.debug('git executable: ' + (output or 'not found'))
 
-            if not output or 'not found' in output or "not recognized as an internal or external command" in output:
-                logger.debug('Unable to find git with command ' + cmd)
+            if not output:
+                logger.debug('Unable to find git on PATH')
                 git_enabled = False
                 git_path = ''
                 git_startup = False
