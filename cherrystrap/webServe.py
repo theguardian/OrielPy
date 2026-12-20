@@ -29,8 +29,16 @@ class WebInterface(object):
 
     _cp_config = {
         'tools.sessions.on': True,
-        'tools.sessions.timeout': 10080,
+        # 1 day, was 7 days (10080 min); shorter window limits session reuse
+        'tools.sessions.timeout': 1440,
+        'tools.sessions.httponly': True,
         'tools.auth.on': True,
+        'tools.response_headers.on': True,
+        'tools.response_headers.headers': [
+            ('X-Content-Type-Options', 'nosniff'),
+            ('X-Frame-Options', 'SAMEORIGIN'),
+            ('Referrer-Policy', 'same-origin'),
+        ],
         'error_page.404': error_page_404,
         'request.error_response': handle_error
     }
