@@ -8,10 +8,11 @@
 </%def>
 
 <%def name="body()">
+<div class="alert alert-warning d-flex align-items-center gap-2 mt-4">
+  <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+  <span>${cherrystrap.APP_NAME} is ${message}</span>
+</div>
 </%def>
 
 <%def name="javascriptIncludes()">
-<script>
-	$(".alerts").html('<div class="alert alert-warning"><img src="images/ajax-loader.gif"/>&nbsp;${cherrystrap.APP_NAME} is ${message}</div>').show();
-</script>
 </%def>

@@ -1,0 +1,84 @@
+<%inherit file="base.html"/>
+<%!
+    import cherrystrap
+%>
+
+<%def name="headIncludes()">
+<title>${cherrystrap.APP_NAME}: ${title}</title>
+</%def>
+
+<%def name="body()">
+<h1 class="mt-3">Add &amp; Remove Logs</h1>
+
+<form id="add_log_form" class="mt-3">
+  <div class="row g-3 align-items-center">
+    <div class="col-md-3">
+      <input type="text" name="program" value="" class="form-control" id="program" placeholder="Program Name" aria-label="Program Name">
+    </div>
+    <div class="col-md-6">
+      <input type="text" name="logpath" value="" class="form-control" id="logpath" placeholder="Log Path" aria-label="Log Path">
+    </div>
+    <div class="col-md-3">
+      <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Log</button>
+    </div>
+  </div>
+</form>
+
+<div class="table-responsive mt-4">
+  <table class="table table-striped align-middle" id="logsTable">
+    <thead>
+      <tr><th>Program</th><th>Log Path</th><th>Remove</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+</%def>
+
+<%def name="javascriptIncludes()">
+<script>
+  function loadLogs() {
+    $.getJSON('/api/v1/logs', function(data) {
+      var $body = $('#logsTable tbody').empty();
+      $.each(data, function(i, log) {
+        var $remove = $('<button type="button" class="btn btn-danger btn-sm"><i class="bi bi-dash-lg me-1"></i>Log</button>')
+          .on('click', function () { removeLog(log.program); });
+        $('<tr>')
+          .append($('<td>').text(log.program))
+          .append($('<td>').text(log.logpath))
+          .append($('<td>').append($remove))
+          .appendTo($body);
+      });
+    });
+  }
+
+  function removeLog(program) {
+    $.ajax({
+      url: "/api/v1/logs?program=" + encodeURIComponent(program),
+      type: "DELETE",
+      beforeSend: showBusy,
+      success: function(data) {
+        loadLogs();
+        apiSuccess(data);
+      },
+      error: apiError
+    });
+  }
+
+  $("#add_log_form").on('submit', function(event) {
+    event.preventDefault();
+    $.ajax({
+      url: "/api/v1/logs",
+      type: "POST",
+      data: $(this).serialize(),
+      beforeSend: showBusy,
+      success: function(data) {
+        loadLogs();
+        apiSuccess(data);
+      },
+      error: apiError
+    });
+  });
+
+  $(loadLogs);
+</script>
+</%def>

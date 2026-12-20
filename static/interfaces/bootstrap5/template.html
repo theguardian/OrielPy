@@ -1,0 +1,158 @@
+<%inherit file="base.html"/>
+<%!
+	import cherrystrap
+%>
+
+<%def name="headIncludes()">
+<title>${cherrystrap.APP_NAME}: ${title}</title>
+</%def>
+
+## A reference sheet of Bootstrap 5 components, useful for checking how
+## styles look in both light and dark colour modes.
+<%def name="body()">
+<%
+	variants = ['primary', 'secondary', 'success', 'info', 'warning', 'danger']
+%>
+	<div class="p-5 mt-3 mb-4 bg-body-tertiary rounded-3">
+		<h1 class="display-5 fw-bold">Hello, world!</h1>
+		<p class="col-md-8 fs-5">A reference of the Bootstrap ${'5.3'} components used by this interface. Switch the colour mode from the navbar to check both themes.</p>
+		<a href="https://getbootstrap.com/docs/5.3/" class="btn btn-primary btn-lg">Bootstrap docs</a>
+	</div>
+
+	<h2 class="mt-5 pb-2 border-bottom">Buttons</h2>
+	%for size in ['btn-lg', '', 'btn-sm']:
+	<p class="d-flex flex-wrap gap-2">
+		%for v in variants:
+		<button type="button" class="btn ${size} btn-${v}">${v.title()}</button>
+		%endfor
+		<button type="button" class="btn ${size} btn-link">Link</button>
+	</p>
+	%endfor
+	<p class="d-flex flex-wrap gap-2">
+		%for v in variants:
+		<button type="button" class="btn btn-outline-${v}">${v.title()}</button>
+		%endfor
+	</p>
+
+	<h2 class="mt-5 pb-2 border-bottom">Badges</h2>
+	<p class="d-flex flex-wrap gap-2">
+		%for v in variants:
+		<span class="badge text-bg-${v}">${v.title()}</span>
+		%endfor
+	</p>
+
+	<h2 class="mt-5 pb-2 border-bottom">Dropdowns</h2>
+	<div class="dropdown">
+		<button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Dropdown</button>
+		<ul class="dropdown-menu">
+			<li><a class="dropdown-item active" href="#">Action</a></li>
+			<li><a class="dropdown-item" href="#">Another action</a></li>
+			<li><a class="dropdown-item" href="#">Something else here</a></li>
+			<li><hr class="dropdown-divider"></li>
+			<li><a class="dropdown-item" href="#">Separated link</a></li>
+		</ul>
+	</div>
+
+	<h2 class="mt-5 pb-2 border-bottom">Navbars</h2>
+	<nav class="navbar navbar-expand-lg bg-body-tertiary rounded mb-3">
+		<div class="container-fluid">
+			<a class="navbar-brand" href="#">Project name</a>
+			<ul class="navbar-nav">
+				<li class="nav-item"><a class="nav-link active" href="#">Home</a></li>
+				<li class="nav-item"><a class="nav-link" href="#">About</a></li>
+				<li class="nav-item"><a class="nav-link" href="#">Contact</a></li>
+			</ul>
+		</div>
+	</nav>
+	<nav class="navbar navbar-expand-lg bg-dark rounded" data-bs-theme="dark">
+		<div class="container-fluid">
+			<a class="navbar-brand" href="#">Project name</a>
+			<ul class="navbar-nav">
+				<li class="nav-item"><a class="nav-link active" href="#">Home</a></li>
+				<li class="nav-item"><a class="nav-link" href="#">About</a></li>
+				<li class="nav-item"><a class="nav-link" href="#">Contact</a></li>
+			</ul>
+		</div>
+	</nav>
+
+	<h2 class="mt-5 pb-2 border-bottom">Alerts</h2>
+	<div class="alert alert-success"><strong>Well done!</strong> You successfully read this important alert message.</div>
+	<div class="alert alert-info"><strong>Heads up!</strong> This alert needs your attention, but it's not super important.</div>
+	<div class="alert alert-warning"><strong>Warning!</strong> Best check yourself, you're not looking too good.</div>
+	<div class="alert alert-danger"><strong>Oh snap!</strong> Change a few things up and try submitting again.</div>
+
+	<h2 class="mt-5 pb-2 border-bottom">Progress bars</h2>
+	<div class="progress mb-3" role="progressbar" aria-label="Default" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100">
+		<div class="progress-bar" style="width: 60%"></div>
+	</div>
+	%for v, pct in [('success', 40), ('info', 20), ('warning', 60), ('danger', 80)]:
+	<div class="progress mb-3" role="progressbar" aria-label="${v.title()}" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">
+		<div class="progress-bar text-bg-${v}" style="width: ${pct}%">${pct}%</div>
+	</div>
+	%endfor
+	<div class="progress-stacked">
+		<div class="progress" role="progressbar" aria-label="Success" aria-valuenow="35" aria-valuemin="0" aria-valuemax="100" style="width: 35%"><div class="progress-bar bg-success"></div></div>
+		<div class="progress" role="progressbar" aria-label="Warning" aria-valuenow="20" aria-valuemin="0" aria-valuemax="100" style="width: 20%"><div class="progress-bar bg-warning"></div></div>
+		<div class="progress" role="progressbar" aria-label="Danger" aria-valuenow="10" aria-valuemin="0" aria-valuemax="100" style="width: 10%"><div class="progress-bar bg-danger"></div></div>
+	</div>
+
+	<h2 class="mt-5 pb-2 border-bottom">List groups</h2>
+	<div class="row g-3">
+		<div class="col-sm-4">
+			<ul class="list-group">
+				<li class="list-group-item">Cras justo odio</li>
+				<li class="list-group-item">Dapibus ac facilisis in</li>
+				<li class="list-group-item">Morbi leo risus</li>
+			</ul>
+		</div>
+		<div class="col-sm-4">
+			<div class="list-group">
+				<a href="#" class="list-group-item list-group-item-action active">Cras justo odio</a>
+				<a href="#" class="list-group-item list-group-item-action">Dapibus ac facilisis in</a>
+				<a href="#" class="list-group-item list-group-item-action">Morbi leo risus</a>
+			</div>
+		</div>
+		<div class="col-sm-4">
+			<div class="list-group">
+				<a href="#" class="list-group-item list-group-item-action active">
+					<h5 class="mb-1">List group item heading</h5>
+					<p class="mb-1">Donec id elit non mi porta gravida at eget metus.</p>
+				</a>
+				<a href="#" class="list-group-item list-group-item-action">
+					<h5 class="mb-1">List group item heading</h5>
+					<p class="mb-1">Donec id elit non mi porta gravida at eget metus.</p>
+				</a>
+			</div>
+		</div>
+	</div>
+
+	<h2 class="mt-5 pb-2 border-bottom">Cards</h2>
+	<div class="row g-3">
+		%for v in variants:
+		<div class="col-sm-4">
+			<div class="card border-${v}">
+				<div class="card-header text-bg-${v}">Card title</div>
+				<div class="card-body">Card content</div>
+			</div>
+		</div>
+		%endfor
+	</div>
+
+	<h2 class="mt-5 pb-2 border-bottom">Tables</h2>
+	<table class="table table-striped">
+		<thead><tr><th>#</th><th>Name</th><th>Status</th></tr></thead>
+		<tbody>
+			<tr><td>1</td><td>Default row</td><td>OK</td></tr>
+			<tr class="row-warning"><td>2</td><td>Warning row</td><td>WARNING</td></tr>
+			<tr class="row-danger"><td>3</td><td>Error row</td><td>ERROR</td></tr>
+		</tbody>
+	</table>
+
+	<h2 class="mt-5 pb-2 border-bottom">Panel</h2>
+	<div class="p-3 mb-5 bg-body-tertiary border rounded">
+		<p class="mb-0">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Maecenas sed diam eget risus varius blandit sit amet non magna. Praesent commodo cursus magna, vel scelerisque nisl consectetur et.</p>
+	</div>
+</%def>
+
+<%def name="javascriptIncludes()">
+</%def>

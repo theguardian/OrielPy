@@ -1,0 +1,189 @@
+<%inherit file="base.html"/>
+<%!
+    import cherrystrap
+%>
+
+<%def name="headIncludes()">
+<title>${cherrystrap.APP_NAME}: ${title}</title>
+</%def>
+
+<%def name="body()">
+<h1 class="mt-3">Add &amp; Remove Rules</h1>
+
+<form id="add_rule_form" class="mt-3">
+  <div class="row g-3 align-items-start">
+    <div class="col-lg-3">
+      <label for="rule1" class="form-label">Step 1</label>
+      <select name="rule1" id="rule1" class="form-select">
+        <option value="CPU Utilization" selected="selected">CPU Utilization</option>
+        <option value="CPU Temperature">CPU Temperature</option>
+        <option value="CPU Fan Speed">CPU Fan Speed</option>
+        <option value="System Temperature">System Temperature</option>
+        <option value="System Fan Speed">System Fan Speed</option>
+        <option value="Network Rx Rate">Network Rx Rate</option>
+        <option value="Network Tx Rate">Network Tx Rate</option>
+        <option value="RAM Free Space">RAM Free Space</option>
+        <option value="Swap Memory Free Space">Swap Memory Free Space</option>
+        <option value="Volume Free Space">Volume Free Space</option>
+        <option value="Disk Status">Disk Status</option>
+        <option value="Log File">Log File</option>
+      </select>
+      <select name="rule2" id="rule2" class="form-select mt-2" aria-label="Item" style="display:none" disabled></select>
+    </div>
+    <div class="col-lg-2">
+      <label for="rule3" class="form-label">Step 2</label>
+      <select name="rule3" id="rule3" class="form-select"></select>
+    </div>
+    <div class="col-lg-3">
+      <label for="rule4" class="form-label">Step 3</label>
+      <div class="input-group">
+        <input type="text" name="rule4" value="" class="form-control" id="rule4" placeholder="Value">
+        <select name="rule5" id="rule5" class="form-select" aria-label="Units"></select>
+      </div>
+    </div>
+    <div class="col-lg-3">
+      <label for="rule6" class="form-label">Step 4</label>
+      <select name="rule6" id="rule6" class="form-select">
+        <option value="Send Automated Message">Send Automated Message</option>
+        <option value="Send Custom Message">Send Custom Message</option>
+      </select>
+      <input type="text" name="rule7" value="" class="form-control mt-2" id="rule7" placeholder="The Custom Message" aria-label="Custom message" style="display:none;">
+    </div>
+    <div class="col-lg-1">
+      <label class="form-label d-none d-lg-block">&nbsp;</label>
+      <button type="submit" class="btn btn-primary text-nowrap"><i class="bi bi-plus-lg me-1"></i>Rule</button>
+    </div>
+  </div>
+</form>
+
+<div class="table-responsive mt-4">
+  <table class="table table-striped align-middle" id="rulesTable">
+    <thead>
+      <tr><th>Step 1</th><th>Step 2</th><th>Step 3</th><th>Step 4</th><th>Remove</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+</%def>
+
+<%def name="javascriptIncludes()">
+<script>
+  // For each Step 1 choice: the comparisons it allows, the units it is
+  // measured in (none: no units box), and which list of items to pick from.
+  var COMPARE = ["Is Less Than", "Is Greater Than"];
+  var RULES = {
+    "CPU Utilization":        { compare: COMPARE, units: ["Percent"] },
+    "CPU Temperature":        { compare: COMPARE, units: ["Percent", "Deg-C"] },
+    "System Temperature":     { compare: COMPARE, units: ["Percent", "Deg-C"] },
+    "CPU Fan Speed":          { compare: COMPARE, units: ["Percent", "RPM"] },
+    "System Fan Speed":       { compare: COMPARE, units: ["Percent", "RPM"] },
+    "Network Rx Rate":        { compare: COMPARE, units: ["Percent", "MB/s"] },
+    "Network Tx Rate":        { compare: COMPARE, units: ["Percent", "MB/s"] },
+    "RAM Free Space":         { compare: COMPARE, units: ["Percent", "MB"] },
+    "Swap Memory Free Space": { compare: COMPARE, units: ["Percent", "MB"] },
+    "Volume Free Space":      { compare: COMPARE, units: ["Percent", "MB", "GB"], items: 'partitions' },
+    "Disk Status":            { compare: ["Is", "Is Not"], units: [], items: 'disks' },
+    "Log File":               { compare: ["Contains String", "Does Not Contain String"], units: [], items: 'logs' }
+  };
+
+  // The items a rule can be about, loaded from the API.
+  var ITEMS = { logs: [], disks: [], partitions: [] };
+
+  function fillSelect($select, values) {
+    $select.empty();
+    $.each(values, function (i, value) {
+      $select.append($('<option>').val(value).text(value));
+    });
+  }
+
+  function changeRule() {
+    var rule = RULES[$('#rule1').val()];
+    var items = rule.items ? ITEMS[rule.items] : [];
+    fillSelect($('#rule2'), items);
+    $('#rule2').toggle(!!rule.items).prop('disabled', !rule.items);
+    fillSelect($('#rule3'), rule.compare);
+    fillSelect($('#rule5'), rule.units);
+    $('#rule5').toggle(rule.units.length > 0).prop('disabled', rule.units.length == 0);
+  }
+
+  function changeMessage() {
+    var custom = $('#rule6').val() == "Send Custom Message";
+    $('#rule7').toggle(custom);
+  }
+
+  function loadRules() {
+    $.getJSON('/api/v1/rules', function(data) {
+      var $body = $('#rulesTable tbody').empty();
+      $.each(data, function(i, rule) {
+        // A cell with a main line and an optional second line, as text.
+        function cell(main, extra, joiner) {
+          var $td = $('<td>').text(main);
+          if (extra) {
+            if (joiner) {
+              $td.append(document.createTextNode(joiner + extra));
+            } else {
+              $td.append('<br>').append(document.createTextNode(extra));
+            }
+          }
+          return $td;
+        }
+        var $remove = $('<button type="button" class="btn btn-danger btn-sm"><i class="bi bi-dash-lg me-1"></i>Rule</button>')
+          .on('click', function () { removeRule(rule.id); });
+        $('<tr>')
+          .append(cell(rule.rule1, rule.rule2))
+          .append(cell(rule.rule3))
+          .append(cell(rule.rule4, rule.rule5, ' '))
+          .append(cell(rule.rule6, rule.rule7))
+          .append($('<td>').append($remove))
+          .appendTo($body);
+      });
+    });
+  }
+
+  $("#add_rule_form").on('submit', function(event) {
+    event.preventDefault();
+    $.ajax({
+      url: "/api/v1/rules",
+      type: "POST",
+      data: $(this).serialize(),
+      beforeSend: showBusy,
+      success: function(data) {
+        loadRules();
+        apiSuccess(data);
+      },
+      error: apiError
+    });
+  });
+
+  function removeRule(id) {
+    $.ajax({
+      url: "/api/v1/rules?id=" + encodeURIComponent(id),
+      type: "DELETE",
+      beforeSend: showBusy,
+      success: function(data) {
+        loadRules();
+        apiSuccess(data);
+      },
+      error: apiError
+    });
+  }
+
+  $(function() {
+    $('#rule1').on('change', changeRule);
+    $('#rule6').on('change', changeMessage);
+    changeRule();
+    changeMessage();
+    loadRules();
+
+    $.getJSON('/api/v1/logs', function (data) {
+      ITEMS.logs = $.map(data, function (log) { return log.program; });
+    });
+    $.getJSON('/api/v1/diskio', function (data) {
+      ITEMS.disks = $.map(data, function (disk) { return disk.diskId; });
+    });
+    $.getJSON('/api/v1/partitions', function (data) {
+      ITEMS.partitions = $.map(data, function (part) { return part.mountpoint; });
+    });
+  });
+</script>
+</%def>

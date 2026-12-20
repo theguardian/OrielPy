@@ -45,6 +45,7 @@ class settings(object):
                 "httpUser": cherrystrap.HTTP_USER,
                 "httpPass": cherrystrap.HTTP_PASS,
                 "httpLook": cherrystrap.HTTP_LOOK,
+                "httpTheme": cherrystrap.HTTP_THEME,
                 "apiToken": cherrystrap.API_TOKEN
             },
             "database": {
@@ -144,7 +145,13 @@ class settings(object):
             elif httpPassProcess == "":
                 cherrystrap.HTTP_PASS = ""
         if 'httpLook' in kwargs:
-            cherrystrap.HTTP_LOOK = kwargs.pop('httpLook', 'bootstrap')
+            cherrystrap.HTTP_LOOK = kwargs.pop('httpLook', cherrystrap.DEFAULT_LOOK)
+        if 'httpTheme' in kwargs:
+            httpTheme = kwargs.pop('httpTheme', 'auto')
+            if httpTheme in cherrystrap.THEME_MODES:
+                cherrystrap.HTTP_THEME = httpTheme
+            else:
+                errorList.append("httpTheme must be one of: %s" % ", ".join(cherrystrap.THEME_MODES))
         if 'apiToken' in kwargs:
             cherrystrap.API_TOKEN = kwargs.pop('apiToken', None)
 

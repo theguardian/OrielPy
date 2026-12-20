@@ -1,0 +1,326 @@
+<%inherit file="base.html"/>
+<%!
+    import cherrystrap
+%>
+
+<%def name="headIncludes()">
+<title>${cherrystrap.APP_NAME}: ${title}</title>
+</%def>
+
+## A text input in a grid column
+<%def name="field(name, label, cols='col-md-6', type='text', placeholder=None, readonly=False)">
+        <div class="${cols} mb-3">
+          <label for="${name}" class="form-label">${label}</label>
+          <input type="${type}" name="${name}" value="" class="form-control" id="${name}" placeholder="${placeholder or label}"${' readonly' if readonly else ''}>
+        </div>
+</%def>
+
+## A switch. The hidden twin sends "false" when the switch is off, because an
+## unchecked checkbox is left out of the form data entirely.
+<%def name="switch(name, label, cols='col-md-6')">
+        <div class="${cols} mb-3">
+          <input type="hidden" name="${name}Hidden" value="false" id="${name}Hidden">
+          <div class="form-check form-switch">
+            <input type="checkbox" name="${name}" value="true" class="form-check-input" role="switch" id="${name}">
+            <label class="form-check-label" for="${name}">${label}</label>
+          </div>
+        </div>
+</%def>
+
+<%def name="body()">
+<h1 class="mt-3">Settings</h1>
+<ul class="nav nav-tabs mt-3" id="configTabs" role="tablist">
+  <li class="nav-item" role="presentation"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#server-config" type="button" role="tab">Server</button></li>
+  <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#interface-config" type="button" role="tab">Interface</button></li>
+  <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#database-config" type="button" role="tab">Database</button></li>
+  <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#updater-config" type="button" role="tab">Update</button></li>
+  <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#orielpy-config" type="button" role="tab">OrielPy</button></li>
+  <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#notifications-config" type="button" role="tab">Notifications</button></li>
+  <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#statuslogging-config" type="button" role="tab">Status Logging</button></li>
+</ul>
+<form id="config_form">
+  <div class="tab-content pt-4">
+    <div class="tab-pane fade show active" id="server-config" role="tabpanel">
+      <div class="row">
+        ${field('appName', 'App Name')}
+        ${field('logDir', 'Log Directory')}
+        ${field('httpHost', 'Broadcast Address')}
+        ${field('httpPort', 'Broadcast Port')}
+        ${switch('sslEnabled', 'Broadcast SSL', cols='col-12')}
+        <div class="col-12" id="sslKeyGroup" style="display:none;">
+          <div class="row">
+            ${field('sslKey', 'SSL Key')}
+            ${field('sslCert', 'SSL Cert')}
+          </div>
+        </div>
+        ${switch('sslVerify', 'Verify SSL')}
+        ${switch('launchBrowser', 'Launch Browser')}
+      </div>
+    </div>
+
+    <div class="tab-pane fade" id="interface-config" role="tabpanel">
+      <div class="row">
+        ${field('httpUser', 'Username')}
+        ${field('httpPass', 'Password', type='password', placeholder='********')}
+        <div class="col-md-6 mb-3">
+          <label for="httpLook" class="form-label">Interface</label>
+          <select name="httpLook" class="form-select" id="httpLook">
+          %for http_look in config['http_look_list']:
+              <option value="${http_look}">${http_look}</option>
+          %endfor
+          </select>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label for="httpTheme" class="form-label">Colour Mode</label>
+          <select name="httpTheme" class="form-select" id="httpTheme">
+            <option value="auto">Follow system setting</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </div>
+        ${field('apiToken', 'API Token', cols='col-12', readonly=True)}
+      </div>
+    </div>
+
+    <div class="tab-pane fade" id="database-config" role="tabpanel">
+      <div class="row">
+        <div class="col-12 mb-3">
+          <label for="dbType" class="form-label">Database Type</label>
+          <select name="dbType" class="form-select" id="dbType">
+            <option value="">Disabled</option>
+            <option value="sqlite">SQLite</option>
+            <option value="mysql">MySQL</option>
+          </select>
+        </div>
+        <div class="col-12" id="mysqlGroup" style="display:none;">
+          <div class="alert alert-danger">
+            <p>Note that both MySQL and MySQL-python need to be installed for this
+            functionality to work.</p>
+            <p class="mb-0">It's recommended to stick with sqlite unless
+            you're absolutely sure you know what you're doing.</p>
+          </div>
+          <div class="row">
+            ${field('mysqlHost', 'MySQL Address')}
+            ${field('mysqlPort', 'MySQL Port')}
+            ${field('mysqlUser', 'MySQL Username')}
+            ${field('mysqlPass', 'MySQL Password', type='password', placeholder='********')}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-pane fade" id="updater-config" role="tabpanel">
+      <div class="row">
+        ${switch('gitEnabled', 'Enable Git Updater', cols='col-12')}
+        <div class="col-12" id="gitGroup" style="display:none;">
+          <div class="row">
+            ${field('gitPath', 'Git Path')}
+            ${field('gitUser', 'Git User', readonly=True)}
+            ${field('gitRepo', 'Git Repo', readonly=True)}
+            ${field('gitBranch', 'Git Branch', readonly=True)}
+            ${field('gitUpstream', 'Git Remote Version', readonly=True)}
+            ${field('gitLocal', 'Git Local Version', readonly=True)}
+            ${switch('gitStartup', 'Check for Updates on Startup')}
+            <div class="col-md-6 mb-3">
+              <label for="gitInterval" class="form-label">Check for Updates</label>
+              <div class="input-group">
+                <input type="text" name="gitInterval" value="" class="form-control" id="gitInterval" placeholder="12">
+                <span class="input-group-text">Hours</span>
+              </div>
+            </div>
+            <div class="col-md-6 mb-3" style="display:none;">
+              <input type="hidden" name="gitOverrideHidden" value="false" id="gitOverrideHidden">
+              <input type="checkbox" name="gitOverride" value="true" class="form-check-input" id="gitOverride">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-pane fade" id="orielpy-config" role="tabpanel">
+      <div class="row">
+        ${field('cpuInfoPath', 'CPU Info Path', cols='col-md-4')}
+        ${field('pseudofileFolder', 'Pseudofile Folder', cols='col-md-4')}
+        ${field('numIntDiskCap', 'Internal Disk Capacity', cols='col-md-4')}
+        ${field('cpuTempFile', 'CPU Temperature File Path', cols='col-md-4')}
+        ${field('cpuTempMin', 'CPU Temperature Min (&#8451;)', cols='col-md-4')}
+        ${field('cpuTempMax', 'CPU Temperature Max (&#8451;)', cols='col-md-4')}
+        ${field('sysTempFile', 'System Temperature File Path', cols='col-md-4')}
+        ${field('sysTempMin', 'System Temperature Min (&#8451;)', cols='col-md-4')}
+        ${field('sysTempMax', 'System Temperature Max (&#8451;)', cols='col-md-4')}
+        ${field('cpuFanFile', 'CPU Fan File Path', cols='col-md-4')}
+        ${field('cpuFanMin', 'CPU Fan Min (RPM)', cols='col-md-4')}
+        ${field('cpuFanMax', 'CPU Fan Max (RPM)', cols='col-md-4')}
+        ${field('sysFanFile', 'System Fan File Path', cols='col-md-4')}
+        ${field('sysFanMin', 'System Fan Min (RPM)', cols='col-md-4')}
+        ${field('sysFanMax', 'System Fan Max (RPM)', cols='col-md-4')}
+        ${field('nicReadMax', 'NIC Read Max Rate (MB/s)', cols='col-md-3')}
+        ${field('nicWriteMax', 'NIC Write Max Rate (MB/s)', cols='col-md-3')}
+        ${field('intDiskMaxRate', 'Internal Disk Max Rate (MB/s)', cols='col-md-3')}
+        ${field('extDiskMaxRate', 'External Disk Max Rate (MB/s)', cols='col-md-3')}
+        ${field('volumeBlacklist', 'Volume Blacklist (Comma Separated)', cols='col-12', placeholder='List of Paths or Keywords')}
+        ${field('diskBlacklist', 'Disk Blacklist (Comma Separated)', cols='col-12', placeholder='List of Paths or Substrings')}
+      </div>
+    </div>
+
+    <div class="tab-pane fade" id="notifications-config" role="tabpanel">
+      <div class="row">
+        <div class="col-12 mb-3">
+          <label for="notificationType" class="form-label">Notification Type</label>
+          <select name="notificationType" class="form-select" id="notificationType">
+            <option value="disabled">Disabled</option>
+            <option value="interval">Interval</option>
+            <option value="cron">Cron</option>
+          </select>
+        </div>
+        <div class="col-12" id="notificationGroup" style="display:none;">
+          <div class="row" id="notificationFrequencyGroup">
+            ${field('notificationFrequency', 'Notification Frequency', placeholder='6')}
+            <div class="col-md-6 mb-3">
+              <label for="notificationUnits" class="form-label">Notification Units</label>
+              <select name="notificationUnits" class="form-select" id="notificationUnits">
+                <option value="minutes">Minutes</option>
+                <option value="hours">Hours</option>
+              </select>
+            </div>
+          </div>
+          <div class="row" id="notificationCronGroup">
+            ${field('notificationCron', 'Notification Cron', cols='col-12', placeholder='0 5 * * 1')}
+          </div>
+          <div class="row">
+            ${switch('notifyNominal', 'Notify on Nominal', cols='col-12')}
+            ${switch('twitterEnabled', 'Twitter Enabled', cols='col-12')}
+          </div>
+          <div class="row" id="twitterGroup" style="display:none;">
+            ${field('twitterConsumerKey', 'Consumer Key', cols='col-md-4', placeholder='Twitter API key')}
+            ${field('twitterConsumerSecret', 'Consumer Secret', cols='col-md-4', type='password', placeholder='Twitter API secret')}
+            ${field('twitterPrefix', 'Twitter Prefix', cols='col-md-4', placeholder='OrielPy')}
+            <div class="col-md-4 mb-3">
+              <label class="form-label d-block">Step One</label>
+              <button type="button" class="btn btn-outline-secondary" id="twitterStep1">Request Authorization</button>
+              <div class="form-text">Please check your popup blocker.</div>
+            </div>
+            <div class="col-md-4 mb-3">
+              <label for="twitter_key" class="form-label">Step Two</label>
+              <div class="input-group">
+                <input type="text" name="twitter_key" value="" class="form-control" id="twitter_key" placeholder="Input Auth Key">
+                <button type="button" class="btn btn-outline-secondary" id="twitterStep2">Verify Key</button>
+              </div>
+            </div>
+            <div class="col-md-4 mb-3">
+              <label class="form-label d-block">Step Three</label>
+              <button type="button" class="btn btn-outline-secondary" id="testTwitter">Test Twitter</button>
+            </div>
+            <div class="col-12 mb-3" id="testTwitter-result"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-pane fade" id="statuslogging-config" role="tabpanel">
+      <div class="row">
+        <div class="col-12 mb-3">
+          <label for="loggerType" class="form-label">Log Schedule Type</label>
+          <select name="loggerType" class="form-select" id="loggerType">
+            <option value="disabled">Disabled</option>
+            <option value="interval">Interval</option>
+            <option value="cron">Cron</option>
+          </select>
+        </div>
+        <div class="col-12" id="loggerGroup" style="display:none;">
+          <div class="row" id="loggerFrequencyGroup">
+            ${field('loggerFrequency', 'Status Logging Frequency', placeholder='6')}
+            <div class="col-md-6 mb-3">
+              <label for="loggerUnits" class="form-label">Status Logging Units</label>
+              <select name="loggerUnits" class="form-select" id="loggerUnits">
+                <option value="minutes">Minutes</option>
+                <option value="hours">Hours</option>
+              </select>
+            </div>
+          </div>
+          <div class="row" id="loggerCronGroup">
+            ${field('loggerCron', 'Status Logging Cron', cols='col-12', placeholder='0 5 * * 1')}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-end border-top pt-3 mb-4">
+      <button type="submit" class="btn btn-primary">Save Configuration</button>
+    </div>
+  </div>
+</form>
+</%def>
+
+<%def name="javascriptIncludes()">
+<script>
+  // Show or hide the fields that only apply to some choices.
+  function toggleGroups() {
+    $('#sslKeyGroup').toggle($('#sslEnabled').prop('checked'));
+    $('#gitGroup').toggle($('#gitEnabled').prop('checked'));
+    $('#twitterGroup').toggle($('#twitterEnabled').prop('checked'));
+    $('#mysqlGroup').toggle($('#dbType').val() == 'mysql');
+    $.each(['notification', 'logger'], function (i, prefix) {
+      var type = $('#' + prefix + 'Type').val();
+      $('#' + prefix + 'Group').toggle(type == 'interval' || type == 'cron');
+      $('#' + prefix + 'FrequencyGroup').toggle(type == 'interval');
+      $('#' + prefix + 'CronGroup').toggle(type == 'cron');
+    });
+  }
+
+  // Each settings section is a map of field id to value.
+  $.getJSON('/api/v1/settings', function(data) {
+    $.each(data, function(section, values) {
+      $.each(values, function(key, value) {
+        var $field = $('#config_form').find('[id="' + key + '"]');
+        if ($field.is(':checkbox')) {
+          $field.prop('checked', value == true);
+        } else if ($field.length) {
+          $field.val(value);
+        }
+      });
+    });
+    toggleGroups();
+  });
+
+  $('#sslEnabled, #gitEnabled, #twitterEnabled, #dbType, #notificationType, #loggerType').on('change', toggleGroups);
+
+  $('#twitterStep1').on('click', function () {
+    $.get("/twitterStep1", function (data) { window.open(data); })
+      .done(function () { $('#testTwitter-result').html('<b>Step 1:</b> Confirm Authorization'); });
+  });
+  $('#twitterStep2').on('click', function () {
+    $.get("/twitterStep2", {'key': $("#twitter_key").val()},
+      function (data) { $('#testTwitter-result').text(data); });
+  });
+  $('#testTwitter').on('click', function () {
+    $.get("/testTwitter", function (data) { $('#testTwitter-result').text(data); });
+  });
+
+  $("#config_form").on('submit', function(event) {
+    event.preventDefault();
+    // Send each switch's hidden "false" twin only when the switch is off.
+    $(this).find(':checkbox').each(function() {
+      $('#' + this.id + 'Hidden').prop('disabled', this.checked);
+    });
+    var formData = $(this).serialize();
+    $(this).find('input[type=hidden]').prop('disabled', false);
+
+    var theme = $('#httpTheme').val();
+    $.ajax({
+      url: "/api/v1/settings",
+      type: "PUT",
+      data: formData,
+      beforeSend: showBusy,
+      success: function(data) {
+        apiSuccess(data);
+        // Apply a new colour mode straight away.
+        document.documentElement.setAttribute('data-theme-pref', theme);
+        window.applyTheme();
+        markTheme(theme);
+      },
+      error: apiError
+    });
+  });
+</script>
+</%def>
