@@ -12,6 +12,27 @@ import time
 from cherrystrap import database, logger
 from operator import itemgetter
 
+def parse_blacklist(setting):
+    """Split a comma-separated blacklist setting into its entries.
+
+    Empty entries are dropped: '' is a substring of every name, so one
+    (from a trailing comma or a cleared field) would blacklist everything.
+    """
+    if setting.startswith('"') and setting.endswith('"'):
+        setting = setting[1:-1]
+    return [entry.strip() for entry in setting.split(',') if entry.strip()]
+
+def format_size(size_bytes):
+    """Bytes as "123 MB" or, above 1 GB, "1.2 GB"."""
+    size_MB = float(size_bytes) / 1048576
+    if size_MB > 1024:
+        return "%.1f GB" % (size_MB / 1024)
+    return "%.0f MB" % size_MB
+
+# Volumes whose usage could not be read, so each is logged once rather than
+# on every dashboard refresh.
+UNREADABLE_VOLUMES = set()
+
 class subroutines:
 
     def static_subroutine(self):
@@ -70,12 +91,7 @@ class subroutines:
             for index, letter in enumerate(string.ascii_lowercase):
                 alphabet[letter] = index + 1
 
-            if orielpy.DISK_BLACKLIST.startswith('"') and orielpy.DISK_BLACKLIST.endswith('"'):
-                diskBlacklist = orielpy.DISK_BLACKLIST[1:-1]
-            else:
-                diskBlacklist = orielpy.DISK_BLACKLIST
-            disk_blacklist_exploded = diskBlacklist.split(',')
-            disk_blacklist = [x.strip(' ') for x in disk_blacklist_exploded]
+            disk_blacklist = parse_blacklist(orielpy.DISK_BLACKLIST)
 
             for value in disk_partition_list:
                 if ("sd" in value and len(value)==4):
@@ -421,74 +437,45 @@ class subroutines:
     def partitions_subroutine(self):
 
         #PARTITION INFO=========================================
+        partition_list = []
         try:
-            partition_import = psutil.disk_partitions(all=False)
+            partitions = psutil.disk_partitions(all=False)
+        except Exception as e:
+            logger.error("There is a problem with psutil.disk_partitions: %s" % e)
+            return partition_list
 
-            #print partition_import
+        partition_blacklist = parse_blacklist(orielpy.VOLUME_BLACKLIST)
 
-            partition_index = 0
-            partition_list = []
-            if orielpy.VOLUME_BLACKLIST.startswith('"') and orielpy.VOLUME_BLACKLIST.endswith('"'):
-                volumeBlacklist = orielpy.VOLUME_BLACKLIST[1:-1]
-            else:
-                volumeBlacklist = orielpy.VOLUME_BLACKLIST
-            partition_blacklist_exploded = volumeBlacklist.split(',')
-            partition_blacklist = [x.strip(' ') for x in partition_blacklist_exploded]
+        for partition in partitions:
+            mountpoint = partition.mountpoint
+            filesystem = partition.fstype
+            if filesystem in ("", "squashfs"):
+                continue
+            if any(x in mountpoint for x in partition_blacklist):
+                continue
 
-            while partition_index < len(partition_import):
-                partition_array = {}
-                mountpoint_temp = re.search('mountpoint=(.+?), fstype', str(partition_import[partition_index]))
-                if mountpoint_temp:
-                    mountpoint = str(mountpoint_temp.group(1))[1:-1]
-                filesystem_temp = re.search('fstype=(.+?), opts', str(partition_import[partition_index]))
-                if filesystem_temp:
-                    filesystem = str(filesystem_temp.group(1))[1:-1]
-                partition_array['mountpoint'] = mountpoint
-                partition_array['filesystem'] = filesystem
+            # Read each volume on its own, so one that cannot be read (no
+            # permission for the app's user, a stale network mount) does not
+            # hide the volumes after it.
+            try:
+                usage = psutil.disk_usage(mountpoint)
+            except Exception as e:
+                if mountpoint not in UNREADABLE_VOLUMES:
+                    UNREADABLE_VOLUMES.add(mountpoint)
+                    logger.warn("Skipping volume %s: psutil.disk_usage failed: %s" % (mountpoint, e))
+                continue
+            UNREADABLE_VOLUMES.discard(mountpoint)
 
-                if (filesystem !="" and filesystem !="squashfs"):
-                    disk_total_raw = psutil.disk_usage(mountpoint).total
-                    disk_total_MB = float(disk_total_raw) / 1048576
-                    if disk_total_MB > 1024:
-                        disk_total = disk_total_MB / 1024
-                        disk_total = str("%.1f" % disk_total)+" GB"
-                    else:
-                        disk_total = disk_total_MB
-                        disk_total = str("%.0f" % disk_total)+" MB"
-                    partition_array['total'] = disk_total
+            partition_list.append({
+                'mountpoint': mountpoint,
+                'filesystem': filesystem,
+                'total': format_size(usage.total),
+                'used': format_size(usage.used),
+                'free': format_size(usage.free),
+                'percent': str(int(usage.percent)),
+            })
 
-                    disk_used_raw = psutil.disk_usage(mountpoint).used
-                    disk_used_MB = float(disk_used_raw) / 1048576
-                    if disk_used_MB > 1024:
-                        disk_used = disk_used_MB / 1024
-                        disk_used = str("%.1f" % disk_used)+" GB"
-                    else:
-                        disk_used = disk_used_MB
-                        disk_used = str("%.0f" % disk_used)+" MB"
-                    partition_array['used'] = disk_used
-
-                    disk_free_raw = psutil.disk_usage(mountpoint).free
-                    disk_free_MB = float(disk_free_raw) / 1048576
-                    if disk_free_MB > 1024:
-                        disk_free = disk_free_MB / 1024
-                        disk_free = str("%.1f" % disk_free)+" GB"
-                    else:
-                        disk_free = disk_free_MB
-                        disk_free = str("%.0f" % disk_free)+" MB"
-                    partition_array['free'] = disk_free
-
-                    disk_percent_raw = psutil.disk_usage(mountpoint).percent
-                    disk_percent = str(int(disk_percent_raw))
-                    partition_array['percent'] = disk_percent
-                    if not any(x in mountpoint for x in partition_blacklist):
-                        partition_list.append(partition_array)
-                partition_index +=1
-
-            partition_list = sorted(partition_list, key=itemgetter('mountpoint'))
-        except:
-            logger.error("%s" % "There is a problem with psutil.disk_partitions or psutil.disk_usage")
-
-        return partition_list
+        return sorted(partition_list, key=itemgetter('mountpoint'))
 
         #=====================================================
 
