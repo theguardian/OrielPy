@@ -47,7 +47,7 @@ class SQLite_DBConnection:
                     break
 
                 except sqlite3.OperationalError as e:
-                    if "unable to open database file" in e.message or "database is locked" in e.message:
+                    if "unable to open database file" in str(e) or "database is locked" in str(e):
                         logger.warn('Database Error: %s' % e)
                         attempt += 1
                         time.sleep(1)

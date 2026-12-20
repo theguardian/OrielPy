@@ -43,20 +43,26 @@ def checked(variable):
     else:
         return ''
 
+# NOTE: this is weak XOR-style obfuscation with a hardcoded key, not real
+# encryption; it only lightly obscures the stored MySQL password. It is kept
+# here for backward compatibility with existing config files. See the audit
+# note (M1) about replacing it with a real secret store.
 def encode(key, clear):
     enc = []
     for i in range(len(clear)):
         key_c = key[i % len(key)]
         enc_c = chr((ord(clear[i]) + ord(key_c)) % 256)
         enc.append(enc_c)
-    return base64.urlsafe_b64encode("".join(enc))
+    enc_bytes = "".join(enc).encode("latin-1")
+    return base64.urlsafe_b64encode(enc_bytes).decode("ascii")
 
 def decode(key, enc):
     dec = []
     enc = base64.urlsafe_b64decode(enc.encode("utf-8"))
     for i in range(len(enc)):
         key_c = key[i % len(key)]
-        dec_c = chr((256 + ord(enc[i]) - ord(key_c)) % 256)
+        # In Python 3 indexing bytes yields an int, so no ord() is needed.
+        dec_c = chr((256 + enc[i] - ord(key_c)) % 256)
         dec.append(dec_c)
     return "".join(dec)
 
@@ -93,7 +99,7 @@ def latinToAscii(unicrap):
 
     r = ''
     for i in unicrap:
-        if xlate.has_key(ord(i)):
+        if ord(i) in xlate:
             r += xlate[ord(i)]
         elif ord(i) >= 0x80:
             pass
@@ -102,7 +108,7 @@ def latinToAscii(unicrap):
     return r
 
 def replace_all(text, dic):
-    for i, j in dic.iteritems():
+    for i, j in dic.items():
         text = text.replace(i, j)
     return text
 
