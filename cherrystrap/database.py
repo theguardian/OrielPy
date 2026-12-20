@@ -1,6 +1,7 @@
 from __future__ import with_statement
 
 import os
+import re
 import threading
 import time
 
@@ -8,6 +9,18 @@ import cherrystrap
 from cherrystrap import logger, formatter
 
 db_lock = threading.Lock()
+
+# SQL identifiers (table and column names) cannot be passed as bound
+# parameters, so upsert() concatenates them into the query text. Restrict
+# them to a conservative identifier pattern to remove any possibility of
+# injection through a table or column name, even though current callers only
+# pass static literals. Values are always bound as parameters.
+_IDENTIFIER_RE = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*$')
+
+def _safe_identifier(name):
+    if not isinstance(name, str) or not _IDENTIFIER_RE.match(name):
+        raise ValueError("Unsafe SQL identifier: %r" % (name,))
+    return name
 
 def dbFilename(filename):
     return os.path.join(cherrystrap.DATADIR, filename)
@@ -70,6 +83,10 @@ class SQLite_DBConnection:
         return sqlResults
 
     def upsert(self, tableName, valueDict, keyDict):
+        _safe_identifier(tableName)
+        for column in list(valueDict.keys()) + list(keyDict.keys()):
+            _safe_identifier(column)
+
         changesBefore = self.connection.total_changes
 
         genParams = lambda myDict : [x + " = ?" for x in list(myDict.keys())]
@@ -144,6 +161,10 @@ class MySQL_DBConnection:
         return sqlResults
 
     def upsert(self, tableName, valueDict, keyDict):
+
+        _safe_identifier(tableName)
+        for column in list(valueDict.keys()) + list(keyDict.keys()):
+            _safe_identifier(column)
 
         genParams = lambda myDict : [x + " = %s" for x in list(myDict.keys())]
 
