@@ -72,26 +72,23 @@ class TwitterNotifier:
         token = oauth.Token(request_token.get('oauth_token'), request_token.get('oauth_token_secret'))
         token.set_verifier(key)
 
-        logger.info('Generating and signing request for an access token using key '+key)
+        logger.info('Generating and signing request for a Twitter access token')
 
         signature_method_hmac_sha1 = oauth.SignatureMethod_HMAC_SHA1() #@UnusedVariable
         oauth_consumer             = oauth.Consumer(key=orielpy.TWITTER_CONSUMER_KEY, secret=orielpy.TWITTER_CONSUMER_SECRET)
-        logger.info('oauth_consumer: '+str(oauth_consumer))
         oauth_client  = oauth.Client(oauth_consumer, token)
-        logger.info('oauth_client: '+str(oauth_client))
         resp, content = oauth_client.request(self.ACCESS_TOKEN_URL, method='POST', body='oauth_verifier=%s' % key)
-        logger.info('resp, content: '+str(resp)+','+str(content))
 
         access_token  = dict(parse_qsl(content.decode('UTF-8')))
-        logger.info('access_token: '+str(access_token))
 
-        logger.info('resp[status] = '+str(resp['status']))
+        # Do not log resp/content/access_token: they carry the OAuth token
+        # and secret in plaintext.
+        logger.debug('Twitter access-token request returned status %s' % resp['status'])
         if resp['status'] != '200':
             logger.error('The request for a token with did not succeed: '+str(resp['status']))
             return False
         else:
-            logger.info('Your Twitter Access Token key: %s' % access_token.get('oauth_token'))
-            logger.info('Access Token secret: %s' % access_token.get('oauth_token_secret'))
+            logger.info('Received and stored a Twitter access token')
             orielpy.TWITTER_TOKEN = access_token.get('oauth_token')
             orielpy.TWITTER_SECRET = access_token.get('oauth_token_secret')
             return True
