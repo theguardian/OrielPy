@@ -6,6 +6,22 @@ from cherrystrap.templating import serve_template
 
 SESSION_KEY = '_cp_username'
 
+def safe_source(source):
+    """Return source only if it is a local path, else '/'.
+
+    The post-login/logout redirect used to append the caller-supplied
+    'source' straight onto request.base, which let an attacker craft a
+    link that logged a user in and then bounced them to an external
+    site (open redirect). Only accept a path rooted at '/', and reject
+    '//' or '/\\' which browsers treat as protocol-relative URLs to
+    another host.
+    """
+    if not source or not source.startswith('/'):
+        return '/'
+    if source.startswith('//') or source.startswith('/\\'):
+        return '/'
+    return source
+
 def check_credentials(username, password):
     """Verifies credentials for username and password.
     Returns None on success or a string describing the error on failure"""
@@ -125,7 +141,7 @@ class AuthController(object):
             cherrypy.session.regenerate()
             cherrypy.session[SESSION_KEY] = cherrypy.request.login = username
             self.on_login(username)
-            raise cherrypy.HTTPRedirect(cherrypy.request.base+source or cherrypy.request.base)
+            raise cherrypy.HTTPRedirect(cherrypy.request.base + safe_source(source))
 
     @cherrypy.expose
     def logout(self, source="/"):
@@ -135,4 +151,4 @@ class AuthController(object):
         if username:
             cherrypy.request.login = None
             self.on_logout(username)
-        raise cherrypy.HTTPRedirect(cherrypy.request.base+source or cherrypy.request.base)
+        raise cherrypy.HTTPRedirect(cherrypy.request.base + safe_source(source))
