@@ -169,7 +169,7 @@ def initialize():
 
         APP_NAME = check_setting_str(CFG, 'Server', 'appName', 'CherryStrap')
         HTTP_ROOT = check_setting_str(CFG, 'Server', 'httpRoot', '')
-        HTTP_HOST = check_setting_str(CFG, 'Server', 'httpHost', '0.0.0.0')
+        HTTP_HOST = check_setting_str(CFG, 'Server', 'httpHost', '127.0.0.1')
         HTTPS_ENABLED = check_setting_bool(CFG, 'Server', 'sslEnabled', False)
         HTTPS_KEY = check_setting_str(CFG, 'Server', 'sslKey', 'keys/server.key')
         HTTPS_CERT = check_setting_str(CFG, 'Server', 'sslCert', 'keys/server.crt')
