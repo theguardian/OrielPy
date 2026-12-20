@@ -45,7 +45,7 @@
 			$('#log_table').DataTable({
 				serverSide: true,
 				ajax: {
-					url: '/api/v1/sysprocesses?token=${cherrystrap.API_TOKEN}',
+					url: '/api/v1/sysprocesses',
 					type: 'get',
 				},
 				order: [[ 4, 'desc' ]],

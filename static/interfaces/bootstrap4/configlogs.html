@@ -42,7 +42,7 @@ $(document).ready(function() {
 
 function loadLogs()
   {
-    $.getJSON('/api/v1/logs?token=${cherrystrap.API_TOKEN}', function(data) {
+    $.getJSON('/api/v1/logs', function(data) {
       var i=0;
       $("#logsTable").find("tr:gt(0)").remove();
       $.each(data, function(key, value) {
@@ -57,7 +57,7 @@ function loadLogs()
 function removeLog(object)
   {
     $.ajax({
-        url: "/api/v1/logs?token=${cherrystrap.API_TOKEN}&program="+object.id,
+        url: "/api/v1/logs?program="+object.id,
         type: "DELETE",
         beforeSend: function() {
             $(".ajaxMsg").html('<div class="alert alert-warning"><img src="images/ajax-loader.gif"/></div>').show();
@@ -76,7 +76,7 @@ function removeLog(object)
   $("#add_log_form").submit(function() {
     var formData = $("#add_log_form").serialize();
     $.ajax({
-        url: "/api/v1/logs?token=${cherrystrap.API_TOKEN}",
+        url: "/api/v1/logs",
         type: "POST",
         data: formData,
         beforeSend: function() {

@@ -6,12 +6,27 @@ import simplejson as json
 from passlib.hash import sha256_crypt
 from cherrystrap import logger, formatter, database
 
+
+def _token_ok():
+    """True if the request carries the valid API token.
+
+    Accepts the token via the X-API-Token request header (preferred) or,
+    for backward compatibility with existing external clients, the `token`
+    query/body parameter. Preferring the header keeps the token out of
+    URLs, where it would otherwise be recorded in access logs, proxy logs,
+    browser history and Referer headers.
+    """
+    supplied = cherrypy.request.headers.get('X-Api-Token') \
+        or cherrypy.request.params.get('token')
+    return supplied is not None and supplied == cherrystrap.API_TOKEN
+
+
 class settings(object):
     exposed = True
 
     def GET(self, token=None):
 
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
 
         configuration = {
@@ -66,13 +81,13 @@ class settings(object):
         return config
 
     def POST(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
         return "{\"status\": \"error\", \"message\": \"POST not available at this endpoint\"}"
 
     def PUT(self, token=None, **kwargs):
 
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
 
         errorList = []
@@ -211,7 +226,7 @@ class settings(object):
                 \"message\": \"The following error(s) occurred while attempting to update settings: %s\"}" % errorList
 
     def DELETE(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
         return "{\"status\": \"error\", \"message\": \"DELETE not available at this endpoint\"}"
 
@@ -220,7 +235,7 @@ class applicationlog(object):
 
     def GET(self, token=None, draw=1, start=0, length=100, **kwargs):
 
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
 
         start = int(start)
@@ -265,17 +280,17 @@ class applicationlog(object):
         return s
 
     def POST(self):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
         return "{\"status\": \"error\", \"message\": \"POST not available at this endpoint\"}"
 
     def PUT(self):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
         return "{\"status\": \"error\", \"message\": \"PUT not available at this endpoint\"}"
 
     def DELETE(self):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
         return "{\"status\": \"error\", \"message\": \"DELETE not available at this endpoint\"}"
 
@@ -283,7 +298,7 @@ class static(object):
     exposed = True
 
     def GET(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
 
         subroutine = subroutines()
@@ -292,17 +307,17 @@ class static(object):
         return json.dumps(cpu_arr)
 
     def POST(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
         return "{\"status\": \"error\", \"message\": \"POST not available at this endpoint\"}"
 
     def PUT(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
         return "{\"status\": \"error\", \"message\": \"PUT not available at this endpoint\"}"
 
     def DELETE(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
         return "{\"status\": \"error\", \"message\": \"DELETE not available at this endpoint\"}"
 
@@ -310,7 +325,7 @@ class diskio(object):
     exposed = True
 
     def GET(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
 
         subroutine = subroutines()
@@ -319,17 +334,17 @@ class diskio(object):
         return json.dumps(combined_final_list)
 
     def POST(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
         return "{\"status\": \"error\", \"message\": \"POST not available at this endpoint\"}"
 
     def PUT(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
         return "{\"status\": \"error\", \"message\": \"PUT not available at this endpoint\"}"
 
     def DELETE(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
         return "{\"status\": \"error\", \"message\": \"DELETE not available at this endpoint\"}"
 
@@ -337,7 +352,7 @@ class sysfiles(object):
     exposed = True
 
     def GET(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
 
         subroutine = subroutines()
@@ -346,17 +361,17 @@ class sysfiles(object):
         return json.dumps(fans_temps)
 
     def POST(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
         return "{\"status\": \"error\", \"message\": \"POST not available at this endpoint\"}"
 
     def PUT(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
         return "{\"status\": \"error\", \"message\": \"PUT not available at this endpoint\"}"
 
     def DELETE(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
         return "{\"status\": \"error\", \"message\": \"DELETE not available at this endpoint\"}"
 
@@ -364,7 +379,7 @@ class cpuload(object):
     exposed = True
 
     def GET(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
 
         subroutine = subroutines()
@@ -373,17 +388,17 @@ class cpuload(object):
         return json.dumps(cpu_list)
 
     def POST(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
         return "{\"status\": \"error\", \"message\": \"POST not available at this endpoint\"}"
 
     def PUT(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
         return "{\"status\": \"error\", \"message\": \"PUT not available at this endpoint\"}"
 
     def DELETE(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
         return "{\"status\": \"error\", \"message\": \"DELETE not available at this endpoint\"}"
 
@@ -391,7 +406,7 @@ class memload(object):
     exposed = True
 
     def GET(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
 
         subroutine = subroutines()
@@ -400,17 +415,17 @@ class memload(object):
         return json.dumps(mem_array)
 
     def POST(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
         return "{\"status\": \"error\", \"message\": \"POST not available at this endpoint\"}"
 
     def PUT(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
         return "{\"status\": \"error\", \"message\": \"PUT not available at this endpoint\"}"
 
     def DELETE(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
         return "{\"status\": \"error\", \"message\": \"DELETE not available at this endpoint\"}"
 
@@ -418,7 +433,7 @@ class swapload(object):
     exposed = True
 
     def GET(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
 
         subroutine = subroutines()
@@ -427,17 +442,17 @@ class swapload(object):
         return json.dumps(swap_array)
 
     def POST(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
         return "{\"status\": \"error\", \"message\": \"POST not available at this endpoint\"}"
 
     def PUT(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
         return "{\"status\": \"error\", \"message\": \"PUT not available at this endpoint\"}"
 
     def DELETE(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
         return "{\"status\": \"error\", \"message\": \"DELETE not available at this endpoint\"}"
 
@@ -445,7 +460,7 @@ class partitions(object):
     exposed = True
 
     def GET(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
 
         subroutine = subroutines()
@@ -454,17 +469,17 @@ class partitions(object):
         return json.dumps(partition_list)
 
     def POST(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
         return "{\"status\": \"error\", \"message\": \"POST not available at this endpoint\"}"
 
     def PUT(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
         return "{\"status\": \"error\", \"message\": \"PUT not available at this endpoint\"}"
 
     def DELETE(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
         return "{\"status\": \"error\", \"message\": \"DELETE not available at this endpoint\"}"
 
@@ -472,7 +487,7 @@ class networkload(object):
     exposed = True
 
     def GET(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
 
         subroutine = subroutines()
@@ -481,17 +496,17 @@ class networkload(object):
         return json.dumps(networking_array)
 
     def POST(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
         return "{\"status\": \"error\", \"message\": \"POST not available at this endpoint\"}"
 
     def PUT(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
         return "{\"status\": \"error\", \"message\": \"PUT not available at this endpoint\"}"
 
     def DELETE(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
         return "{\"status\": \"error\", \"message\": \"DELETE not available at this endpoint\"}"
 
@@ -499,7 +514,7 @@ class logs(object):
     exposed = True
 
     def GET(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
 
         subroutine = subroutines()
@@ -508,7 +523,7 @@ class logs(object):
         return json.dumps(logfiles)
 
     def POST(self, token=None, program=None, logpath=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
 
         myDB = database.SQLite_DBConnection()
@@ -528,12 +543,12 @@ class logs(object):
         return "{\"status\": \""+status+"\", \"message\": \""+message+"\"}"
 
     def PUT(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
         return "{\"status\": \"error\", \"message\": \"PUT not available at this endpoint\"}"
 
     def DELETE(self, token=None, program=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
 
         myDB = database.SQLite_DBConnection()
@@ -554,7 +569,7 @@ class rules(object):
     exposed = True
 
     def GET(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
 
         ruleList = []
@@ -578,7 +593,7 @@ class rules(object):
         return json.dumps(ruleList)
 
     def POST(self, token=None, rule1=None, rule2=None, rule3=None, rule4=None, rule5=None, rule6=None, rule7=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
 
         myDB = database.SQLite_DBConnection()
@@ -605,12 +620,12 @@ class rules(object):
         return "{\"status\": \""+status+"\", \"message\": \""+message+"\"}"
 
     def PUT(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
         return "{\"status\": \"error\", \"message\": \"PUT not available at this endpoint\"}"
 
     def DELETE(self, token=None, id=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
 
         myDB = database.SQLite_DBConnection()
@@ -632,7 +647,7 @@ class systemlogs(object):
 
     def GET(self, token=None, draw=1, start=0, length=100, **kwargs):
 
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
 
         subroutine = subroutines()
@@ -681,17 +696,17 @@ class systemlogs(object):
         return s
 
     def POST(self):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
         return "{\"status\": \"error\", \"message\": \"POST not available at this endpoint\"}"
 
     def PUT(self):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
         return "{\"status\": \"error\", \"message\": \"PUT not available at this endpoint\"}"
 
     def DELETE(self):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
         return "{\"status\": \"error\", \"message\": \"DELETE not available at this endpoint\"}"
 
@@ -699,7 +714,7 @@ class processes(object):
     exposed = True
 
     def GET(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
 
         subroutine = subroutines()
@@ -708,17 +723,17 @@ class processes(object):
         return json.dumps(proc_tree)
 
     def POST(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
         return "{\"status\": \"error\", \"message\": \"POST not available at this endpoint\"}"
 
     def PUT(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
         return "{\"status\": \"error\", \"message\": \"PUT not available at this endpoint\"}"
 
     def DELETE(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
         return "{\"status\": \"error\", \"message\": \"DELETE not available at this endpoint\"}"
 
@@ -727,7 +742,7 @@ class sysprocesses(object):
 
     def GET(self, token=None, draw=1, start=0, length=100, **kwargs):
 
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
 
         subroutine = subroutines()
@@ -779,17 +794,17 @@ class sysprocesses(object):
         return s
 
     def POST(self):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
         return "{\"status\": \"error\", \"message\": \"POST not available at this endpoint\"}"
 
     def PUT(self):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
         return "{\"status\": \"error\", \"message\": \"PUT not available at this endpoint\"}"
 
     def DELETE(self):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
         return "{\"status\": \"error\", \"message\": \"DELETE not available at this endpoint\"}"
 
@@ -797,7 +812,7 @@ class health(object):
     exposed = True
 
     def GET(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
 
         subroutine = generator.health(notify=False)
@@ -805,16 +820,16 @@ class health(object):
         return subroutine
 
     def POST(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
         return "{\"status\": \"error\", \"message\": \"POST not available at this endpoint\"}"
 
     def PUT(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
         return "{\"status\": \"error\", \"message\": \"PUT not available at this endpoint\"}"
 
     def DELETE(self, token=None):
-        if token != cherrystrap.API_TOKEN:
+        if not _token_ok():
             return "{\"status\": \"error\", \"message\": \"Invalid Token\"}"
         return "{\"status\": \"error\", \"message\": \"DELETE not available at this endpoint\"}"
