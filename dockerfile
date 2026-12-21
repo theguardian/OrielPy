@@ -57,6 +57,13 @@ RUN useradd --create-home --uid 10001 orielpy \
 
 EXPOSE 5151
 
+# Report "healthy"/"unhealthy" to Docker (and Portainer) by asking the web app
+# for its /healthz page. The app writes the address it is listening on to this
+# file at startup, so a custom port, HTTPS or URL root needs no changes here.
+ENV ORIELPY_HEALTH_FILE=/tmp/orielpy-health-url
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD ["python3", "/srv/orielpy/healthcheck.py"]
+
 ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
 
 # Bind all interfaces inside the container (the container boundary is the

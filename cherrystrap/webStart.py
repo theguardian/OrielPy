@@ -6,6 +6,27 @@ from cherrystrap.webServe import WebInterface
 from cherrystrap import apiServe
 from cherrystrap.formatter import create_https_certificates
 
+def write_health_url(protocol, host, port, root):
+    """Record where the app is listening, for healthcheck.py to probe. Only
+    done when ORIELPY_HEALTH_FILE is set, as it is in the Docker image."""
+    health_file = os.environ.get('ORIELPY_HEALTH_FILE')
+    if not health_file:
+        return
+
+    # A wildcard address can be listened on but not connected to
+    if host in ('', '0.0.0.0'):
+        host = '127.0.0.1'
+    elif host == '::':
+        host = '::1'
+    if ':' in host:
+        host = '[%s]' % host
+
+    try:
+        with open(health_file, 'w') as fp:
+            fp.write('%s://%s:%d%s/healthz' % (protocol, host, port, root.rstrip('/')))
+    except IOError as e:
+        logger.error("Unable to write health check file '%s': %s" % (health_file, e))
+
 def initialize(options={}):
 
     https_enabled = options['sslEnabled']
@@ -125,3 +146,6 @@ def initialize(options={}):
         sys.exit(0)
 
     cherrypy.server.wait()
+
+    write_health_url(protocol, str(options['httpHost']), int(options['httpPort']),
+        options['httpRoot'])
