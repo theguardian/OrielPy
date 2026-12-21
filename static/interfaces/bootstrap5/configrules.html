@@ -112,7 +112,7 @@
   }
 
   function loadRules() {
-    $.getJSON('/api/v1/rules', function(data) {
+    $.getJSON('${cherrystrap.HTTP_ROOT}/api/v1/rules', function(data) {
       var $body = $('#rulesTable tbody').empty();
       $.each(data, function(i, rule) {
         // A cell with a main line and an optional second line, as text.
@@ -143,7 +143,7 @@
   $("#add_rule_form").on('submit', function(event) {
     event.preventDefault();
     $.ajax({
-      url: "/api/v1/rules",
+      url: "${cherrystrap.HTTP_ROOT}/api/v1/rules",
       type: "POST",
       data: $(this).serialize(),
       beforeSend: showBusy,
@@ -157,7 +157,7 @@
 
   function removeRule(id) {
     $.ajax({
-      url: "/api/v1/rules?id=" + encodeURIComponent(id),
+      url: "${cherrystrap.HTTP_ROOT}/api/v1/rules?id=" + encodeURIComponent(id),
       type: "DELETE",
       beforeSend: showBusy,
       success: function(data) {
@@ -175,13 +175,13 @@
     changeMessage();
     loadRules();
 
-    $.getJSON('/api/v1/logs', function (data) {
+    $.getJSON('${cherrystrap.HTTP_ROOT}/api/v1/logs', function (data) {
       ITEMS.logs = $.map(data, function (log) { return log.program; });
     });
-    $.getJSON('/api/v1/diskio', function (data) {
+    $.getJSON('${cherrystrap.HTTP_ROOT}/api/v1/diskio', function (data) {
       ITEMS.disks = $.map(data, function (disk) { return disk.diskId; });
     });
-    $.getJSON('/api/v1/partitions', function (data) {
+    $.getJSON('${cherrystrap.HTTP_ROOT}/api/v1/partitions', function (data) {
       ITEMS.partitions = $.map(data, function (part) { return part.mountpoint; });
     });
   });

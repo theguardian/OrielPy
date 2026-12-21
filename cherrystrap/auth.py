@@ -7,19 +7,21 @@ from cherrystrap.templating import serve_template
 SESSION_KEY = '_cp_username'
 
 def safe_source(source):
-    """Return source only if it is a local path, else '/'.
+    """Return source only if it is a local path, else the home page.
 
     The post-login/logout redirect used to append the caller-supplied
     'source' straight onto request.base, which let an attacker craft a
     link that logged a user in and then bounced them to an external
     site (open redirect). Only accept a path rooted at '/', and reject
     '//' or '/\\' which browsers treat as protocol-relative URLs to
-    another host.
+    another host. A source includes the URL root, so a bare '/' (the
+    default) also means the home page.
     """
-    if not source or not source.startswith('/'):
-        return '/'
+    home = cherrystrap.HTTP_ROOT + '/'
+    if not source or source == '/' or not source.startswith('/'):
+        return home
     if source.startswith('//') or source.startswith('/\\'):
-        return '/'
+        return home
     return source
 
 def check_credentials(username, password):
@@ -53,12 +55,12 @@ def check_auth(*args, **kwargs):
                 # A condition is just a callable that returns true orfalse
                 if not condition():
                     # Send old page as source parameter
-                    raise cherrypy.HTTPRedirect(cherrypy.request.base+"/auth/login?source="+get_parmas)
+                    raise cherrypy.HTTPRedirect(cherrypy.request.base+cherrystrap.HTTP_ROOT+"/auth/login?source="+get_parmas)
         elif not cherrystrap.HTTP_PASS:
             pass
         else:
             # Send old page as source parameter
-            raise cherrypy.HTTPRedirect(cherrypy.request.base+"/auth/login?source="+get_parmas)
+            raise cherrypy.HTTPRedirect(cherrypy.request.base+cherrystrap.HTTP_ROOT+"/auth/login?source="+get_parmas)
 
 cherrypy.tools.auth = cherrypy.Tool('before_handler', check_auth)
 

@@ -62,12 +62,12 @@
 <%def name="body()">
 	%if staticData is UNDEFINED:
 	## Error pages reuse this template with only a message to show.
-	<p class="mt-4"><a href="/" class="btn btn-primary"><i class="bi bi-house-door me-1"></i>Back to the dashboard</a></p>
+	<p class="mt-4"><a href="${cherrystrap.HTTP_ROOT}/" class="btn btn-primary"><i class="bi bi-house-door me-1"></i>Back to the dashboard</a></p>
 	%else:
 	<div class="row g-4 mt-1">
 		<div id="vitals" class="col-lg-3">
 			<div class="card mb-3">
-				<img id="serverImg" class="card-img-top p-3" src="/images/server.png" alt="Server: click for CPU specs"
+				<img id="serverImg" class="card-img-top p-3" src="${cherrystrap.HTTP_ROOT}/images/server.png" alt="Server: click for CPU specs"
 					data-bs-toggle="popover" tabindex="0"/>
 			</div>
 			<div id="cpuSpecs" class="d-none">
@@ -173,7 +173,7 @@
 	}
 
 	function getDiskIO() {
-		$.getJSON('/api/v1/diskio', function(data) {
+		$.getJSON('${cherrystrap.HTTP_ROOT}/api/v1/diskio', function(data) {
 			$.each(data, function(i, item) {
 				$('#diskName' + i).text(item.diskId).attr('title', item.diskId);
 				setBar('diskio' + i, item.activity, item.status, item.status != "Idle" ? 'text-bg-success' : '');
@@ -182,7 +182,7 @@
 	}
 
 	function getCPUload() {
-		$.getJSON('/api/v1/cpuload', function(data) {
+		$.getJSON('${cherrystrap.HTTP_ROOT}/api/v1/cpuload', function(data) {
 			$.each(data, function(i, item) {
 				setBar('cpuload' + i, item.cpuPercent, item.cpuPercent + '%');
 			});
@@ -190,7 +190,7 @@
 	}
 
 	function getSysFiles() {
-		$.getJSON('/api/v1/sysfiles', function(data) {
+		$.getJSON('${cherrystrap.HTTP_ROOT}/api/v1/sysfiles', function(data) {
 			setBar('cpuTemp', data.cpuTempPercent, data.cpuTemp + '\u2103');
 			setBar('cpuFan', data.cpuFanPercent, data.cpuFan + ' RPM');
 			setBar('sysTemp', data.sysTempPercent, data.sysTemp + '\u2103');
@@ -199,19 +199,19 @@
 	}
 
 	function getMemLoad() {
-		$.getJSON('/api/v1/memload', function(data) {
+		$.getJSON('${cherrystrap.HTTP_ROOT}/api/v1/memload', function(data) {
 			setBar('ram', data.memPercent, data.memFree + ' MB Free');
 		});
 	}
 
 	function getSwapLoad() {
-		$.getJSON('/api/v1/swapload', function(data) {
+		$.getJSON('${cherrystrap.HTTP_ROOT}/api/v1/swapload', function(data) {
 			setBar('swap', data.swapPercent, data.swapFree + ' MB Free');
 		});
 	}
 
 	function getPartitions() {
-		$.getJSON('/api/v1/partitions', function(data) {
+		$.getJSON('${cherrystrap.HTTP_ROOT}/api/v1/partitions', function(data) {
 			$.each(data, function(i, item) {
 				var name = item.mountpoint + ' (' + item.filesystem + ')';
 				$('#partName' + i).text(name).attr('title', name);
@@ -221,7 +221,7 @@
 	}
 
 	function getNetworkLoad() {
-		$.getJSON('/api/v1/networkload', function(data) {
+		$.getJSON('${cherrystrap.HTTP_ROOT}/api/v1/networkload', function(data) {
 			setBar('netRx', data.downloadPercent, data.downloadRate);
 			setBar('netTx', data.uploadPercent, data.uploadRate);
 		});

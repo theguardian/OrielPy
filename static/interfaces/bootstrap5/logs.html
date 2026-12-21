@@ -45,7 +45,7 @@
 			var dTable = $('#log_table').DataTable({
 				serverSide: true,
 				pageLength: 50,
-				ajax: dataTableAjax('/api/v1/systemlogs'),
+				ajax: dataTableAjax('${cherrystrap.HTTP_ROOT}/api/v1/systemlogs'),
 				order: [[ 0, 'asc' ]],
 				columnDefs: [ {
 					targets: -1,
@@ -57,7 +57,7 @@
 
 			$('#log_table tbody').on('click', 'button', function () {
 				var data = dTable.row($(this).closest('tr')).data();
-				window.location = "/downloadLog?logFile=" + encodeURIComponent(data[2]);
+				window.location = "${cherrystrap.HTTP_ROOT}/downloadLog?logFile=" + encodeURIComponent(data[2]);
 			});
 			setRefresh();
 		});

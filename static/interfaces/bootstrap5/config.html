@@ -269,7 +269,7 @@
   }
 
   // Each settings section is a map of field id to value.
-  $.getJSON('/api/v1/settings', function(data) {
+  $.getJSON('${cherrystrap.HTTP_ROOT}/api/v1/settings', function(data) {
     $.each(data, function(section, values) {
       $.each(values, function(key, value) {
         var $field = $('#config_form').find('[id="' + key + '"]');
@@ -286,15 +286,15 @@
   $('#sslEnabled, #gitEnabled, #twitterEnabled, #dbType, #notificationType, #loggerType').on('change', toggleGroups);
 
   $('#twitterStep1').on('click', function () {
-    $.get("/twitterStep1", function (data) { window.open(data); })
+    $.get("${cherrystrap.HTTP_ROOT}/twitterStep1", function (data) { window.open(data); })
       .done(function () { $('#testTwitter-result').html('<b>Step 1:</b> Confirm Authorization'); });
   });
   $('#twitterStep2').on('click', function () {
-    $.get("/twitterStep2", {'key': $("#twitter_key").val()},
+    $.get("${cherrystrap.HTTP_ROOT}/twitterStep2", {'key': $("#twitter_key").val()},
       function (data) { $('#testTwitter-result').text(data); });
   });
   $('#testTwitter').on('click', function () {
-    $.get("/testTwitter", function (data) { $('#testTwitter-result').text(data); });
+    $.get("${cherrystrap.HTTP_ROOT}/testTwitter", function (data) { $('#testTwitter-result').text(data); });
   });
 
   $("#config_form").on('submit', function(event) {
@@ -308,7 +308,7 @@
 
     var theme = $('#httpTheme').val();
     $.ajax({
-      url: "/api/v1/settings",
+      url: "${cherrystrap.HTTP_ROOT}/api/v1/settings",
       type: "PUT",
       data: formData,
       beforeSend: showBusy,
