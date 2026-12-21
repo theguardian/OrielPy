@@ -45,6 +45,16 @@ class WebInterface(object):
 
     auth = AuthController()
 
+    # Polled by healthcheck.py inside the container. Deliberately has no
+    # @require(), so it works when a login is set, and says nothing beyond
+    # "ok". Sessions are off so that polling doesn't create one every time.
+    @cherrypy.expose
+    @cherrypy.config(**{'tools.sessions.on': False})
+    def healthz(self):
+        cherrypy.response.headers['Content-Type'] = 'text/plain'
+        cherrypy.response.headers['Cache-Control'] = 'no-store'
+        return "ok"
+
     @require()
     def index(self):
         subroutine = subroutines()
