@@ -120,16 +120,6 @@ def main():
     if cherrystrap.DAEMON:
         cherrystrap.daemonize()
 
-    # Check if pyOpenSSL is installed. It is required for certificate generation
-    # and for CherryPy.
-    if cherrystrap.HTTPS_ENABLED:
-        try:
-            import OpenSSL
-        except ImportError:
-            logger.warn("The pyOpenSSL module is missing. Install this " \
-                "module to enable HTTPS. HTTPS will be disabled.")
-            cherrystrap.HTTPS_ENABLED = False
-
     # Try to start the server.
     webStart.initialize({
                     'httpPort': HTTP_PORT,
