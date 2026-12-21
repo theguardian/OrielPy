@@ -40,7 +40,7 @@
 		$(function() {
 			$('#log_table').DataTable({
 				serverSide: true,
-				ajax: dataTableAjax('/api/v1/applicationlog'),
+				ajax: dataTableAjax('${cherrystrap.HTTP_ROOT}/api/v1/applicationlog'),
 				order: [[ 0, 'desc' ]],
 				columnDefs: [ { targets: 0, className: 'dt-left' } ],
 				createdRow: function (row, data) {

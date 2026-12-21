@@ -12,7 +12,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <meta name="referrer" content="same-origin"/>
     <meta name="color-scheme" content="light dark"/>
-    <link rel="icon" type="image/x-icon" href="/images/favicon.ico"/>
+    <link rel="icon" type="image/x-icon" href="${cherrystrap.HTTP_ROOT}/images/favicon.ico"/>
 
     <script>
       // Apply the colour mode before the stylesheets load so the page never
@@ -69,14 +69,14 @@
 
     <nav class="navbar navbar-expand-md fixed-top bg-dark border-bottom border-body" data-bs-theme="dark">
       <div class="container">
-        <a class="navbar-brand" href="/">${cherrystrap.APP_NAME}</a>
+        <a class="navbar-brand" href="${cherrystrap.HTTP_ROOT}/">${cherrystrap.APP_NAME}</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
           <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="mainNav">
           <ul class="navbar-nav me-auto">
-            <li class="nav-item"><a class="nav-link" href="/logs">Logs</a></li>
-            <li class="nav-item"><a class="nav-link" href="/processes">Processes</a></li>
+            <li class="nav-item"><a class="nav-link" href="${cherrystrap.HTTP_ROOT}/logs">Logs</a></li>
+            <li class="nav-item"><a class="nav-link" href="${cherrystrap.HTTP_ROOT}/processes">Processes</a></li>
           </ul>
           <ul class="navbar-nav">
             %if api_token:
@@ -97,14 +97,14 @@
                 <i class="bi bi-gear-fill"></i>
               </button>
               <ul class="dropdown-menu dropdown-menu-end">
-                <li><a class="dropdown-item" href="/config"><i class="bi bi-wrench me-2"></i>Settings</a></li>
-                <li><a class="dropdown-item" href="/configlogs"><i class="bi bi-card-list me-2"></i>Logs</a></li>
-                <li><a class="dropdown-item" href="/configrules"><i class="bi bi-signpost-split me-2"></i>Rules</a></li>
-                <li><a class="dropdown-item" href="/log"><i class="bi bi-journal-text me-2"></i>Log Viewer</a></li>
+                <li><a class="dropdown-item" href="${cherrystrap.HTTP_ROOT}/config"><i class="bi bi-wrench me-2"></i>Settings</a></li>
+                <li><a class="dropdown-item" href="${cherrystrap.HTTP_ROOT}/configlogs"><i class="bi bi-card-list me-2"></i>Logs</a></li>
+                <li><a class="dropdown-item" href="${cherrystrap.HTTP_ROOT}/configrules"><i class="bi bi-signpost-split me-2"></i>Rules</a></li>
+                <li><a class="dropdown-item" href="${cherrystrap.HTTP_ROOT}/log"><i class="bi bi-journal-text me-2"></i>Log Viewer</a></li>
                 %if cherrystrap.LOGIN_STATUS:
-                  <li><a class="dropdown-item" href="/auth/logout"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                  <li><a class="dropdown-item" href="${cherrystrap.HTTP_ROOT}/auth/logout"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
                 %elif cherrystrap.HTTP_USER != "":
-                  <li><a class="dropdown-item" href="/auth/login"><i class="bi bi-box-arrow-in-right me-2"></i>Login</a></li>
+                  <li><a class="dropdown-item" href="${cherrystrap.HTTP_ROOT}/auth/login"><i class="bi bi-box-arrow-in-right me-2"></i>Login</a></li>
                 %endif
                 <li><hr class="dropdown-divider"></li>
                 <li><h6 class="dropdown-header">Server</h6></li>
@@ -114,12 +114,12 @@
                 <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#defaultModal"
                   data-utitle="Restart?"
                   data-ubody="Are you sure you want to restart ${cherrystrap.APP_NAME}?"
-                  data-uhref="/restart"
+                  data-uhref="${cherrystrap.HTTP_ROOT}/restart"
                   data-uconfirm="Restart"><i class="bi bi-arrow-clockwise me-2"></i>Restart</a></li>
                 <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#defaultModal"
                   data-utitle="Shutdown?"
                   data-ubody="Are you sure you want to shut down ${cherrystrap.APP_NAME}?"
-                  data-uhref="/shutdown"
+                  data-uhref="${cherrystrap.HTTP_ROOT}/shutdown"
                   data-uconfirm="Shutdown"><i class="bi bi-power me-2"></i>Shutdown</a></li>
               </ul>
             </li>
@@ -197,7 +197,7 @@
       window.applyTheme();
       markTheme(pref);
       $('#httpTheme').val(pref);
-      $.ajax({ url: '/api/v1/settings', type: 'PUT', data: { httpTheme: pref }, error: apiError });
+      $.ajax({ url: '${cherrystrap.HTTP_ROOT}/api/v1/settings', type: 'PUT', data: { httpTheme: pref }, error: apiError });
     }
 
     $(function () {
@@ -218,17 +218,17 @@
 
     function dismissAjax() {
       $(".ajaxMsg").hide();
-      $.ajax({ type: "GET", url: "/ignoreUpdates" });
+      $.ajax({ type: "GET", url: "${cherrystrap.HTTP_ROOT}/ignoreUpdates" });
       return false;
     }
 
     function checkUpdates() {
       $.ajax({
         type: "GET",
-        url: "/checkGithub",
+        url: "${cherrystrap.HTTP_ROOT}/checkGithub",
         beforeSend: showBusy,
         success: function () {
-          $(".ajaxMsg").load("/ajaxUpdate");
+          $(".ajaxMsg").load("${cherrystrap.HTTP_ROOT}/ajaxUpdate");
         },
         error: apiError
       });
@@ -241,7 +241,7 @@
         A <a class="alert-link" href="https://github.com/${cherrystrap.GIT_USER}/${cherrystrap.GIT_REPO}/compare/${cherrystrap.GIT_LOCAL}...${cherrystrap.GIT_UPSTREAM}">
         newer version</a> of ${cherrystrap.APP_NAME} is available.
         You're ${cherrystrap.COMMITS_BEHIND} commits behind.
-        <a class="alert-link" href="/update">Update</a> or <a class="alert-link" href="#" onclick="return dismissAjax()">Dismiss</a>
+        <a class="alert-link" href="${cherrystrap.HTTP_ROOT}/update">Update</a> or <a class="alert-link" href="#" onclick="return dismissAjax()">Dismiss</a>
       </div>
     `).show();
   % endif

@@ -37,7 +37,7 @@
 <%def name="javascriptIncludes()">
 <script>
   function loadLogs() {
-    $.getJSON('/api/v1/logs', function(data) {
+    $.getJSON('${cherrystrap.HTTP_ROOT}/api/v1/logs', function(data) {
       var $body = $('#logsTable tbody').empty();
       $.each(data, function(i, log) {
         var $remove = $('<button type="button" class="btn btn-danger btn-sm"><i class="bi bi-dash-lg me-1"></i>Log</button>')
@@ -53,7 +53,7 @@
 
   function removeLog(program) {
     $.ajax({
-      url: "/api/v1/logs?program=" + encodeURIComponent(program),
+      url: "${cherrystrap.HTTP_ROOT}/api/v1/logs?program=" + encodeURIComponent(program),
       type: "DELETE",
       beforeSend: showBusy,
       success: function(data) {
@@ -67,7 +67,7 @@
   $("#add_log_form").on('submit', function(event) {
     event.preventDefault();
     $.ajax({
-      url: "/api/v1/logs",
+      url: "${cherrystrap.HTTP_ROOT}/api/v1/logs",
       type: "POST",
       data: $(this).serialize(),
       beforeSend: showBusy,

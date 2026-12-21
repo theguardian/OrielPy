@@ -166,7 +166,11 @@ def initialize():
             HTTP_PORT = 5151
 
         APP_NAME = check_setting_str(CFG, 'Server', 'appName', 'CherryStrap')
-        HTTP_ROOT = check_setting_str(CFG, 'Server', 'httpRoot', '')
+        # Pages and redirects put this in front of every path, so hold it as
+        # '' or '/oriel', whichever way it was typed in config.ini
+        HTTP_ROOT = check_setting_str(CFG, 'Server', 'httpRoot', '').strip('/')
+        if HTTP_ROOT:
+            HTTP_ROOT = '/' + HTTP_ROOT
         HTTP_HOST = check_setting_str(CFG, 'Server', 'httpHost', '127.0.0.1')
         HTTPS_ENABLED = check_setting_bool(CFG, 'Server', 'sslEnabled', False)
         HTTPS_KEY = check_setting_str(CFG, 'Server', 'sslKey', 'keys/server.key')

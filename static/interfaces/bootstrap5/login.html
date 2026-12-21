@@ -13,7 +13,7 @@
 		<div class="card shadow-sm">
 			<div class="card-body p-4">
 				<h1 class="h4 mb-4 text-center">${cherrystrap.APP_NAME}</h1>
-				<form method="post" action="/auth/login">
+				<form method="post" action="${cherrystrap.HTTP_ROOT}/auth/login">
 					%if source:
 						<input type="hidden" name="source" value="${source | h}" />
 					%endif

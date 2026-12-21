@@ -5,7 +5,7 @@
   % if cherrystrap.GIT_ENABLED and not cherrystrap.GIT_LOCAL:
     $(".ajaxMsg").html(`
       <div class="alert alert-warning">
-        You're running an unknown version of ${cherrystrap.APP_NAME}. <a class="alert-link" href="/update">Update</a> or
+        You're running an unknown version of ${cherrystrap.APP_NAME}. <a class="alert-link" href="${cherrystrap.HTTP_ROOT}/update">Update</a> or
         <a class="alert-link" href="#" onclick="return dismissAjax()">Dismiss</a>
       </div>
     `).show();
@@ -15,7 +15,7 @@
         A <a class="alert-link" href="https://github.com/${cherrystrap.GIT_USER}/${cherrystrap.GIT_REPO}/compare/${cherrystrap.GIT_LOCAL}...${cherrystrap.GIT_UPSTREAM}">
         newer version</a> of ${cherrystrap.APP_NAME} is available.
         You're ${cherrystrap.COMMITS_BEHIND} commits behind.
-        <a class="alert-link" href="/update">Update</a> or <a class="alert-link" href="#" onclick="return dismissAjax()">Dismiss</a>
+        <a class="alert-link" href="${cherrystrap.HTTP_ROOT}/update">Update</a> or <a class="alert-link" href="#" onclick="return dismissAjax()">Dismiss</a>
       </div>
     `).show();
   % elif cherrystrap.GIT_ENABLED and cherrystrap.GIT_LOCAL == cherrystrap.GIT_UPSTREAM and cherrystrap.COMMITS_BEHIND == 0:
