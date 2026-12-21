@@ -114,35 +114,31 @@ def replace_all(text, dic):
 
 def create_https_certificates(ssl_cert, ssl_key):
     """
-    Create a pair of self-signed HTTPS certificares and store in them in
-    'ssl_cert' and 'ssl_key'. Method assumes pyOpenSSL is installed.
+    Create a self-signed certificate and its private key, and store them in
+    'ssl_cert' and 'ssl_key'. Uses the openssl command. Returns whether it
+    worked.
     """
-    import os
+    import os, socket, subprocess
     from cherrystrap import logger
 
-    from OpenSSL import crypto
-    from lib.certgen import createKeyPair, createCertRequest, createCertificate, \
-        TYPE_RSA, serial
-
-    # Create the CA Certificate
-    cakey = createKeyPair(TYPE_RSA, 2048)
-    careq = createCertRequest(cakey, CN="Certificate Authority")
-    cacert = createCertificate(careq, (careq, cakey), serial, (0, 60 * 60 * 24 * 365 * 10)) # ten years
-
-    pkey = createKeyPair(TYPE_RSA, 2048)
-    req = createCertRequest(pkey, CN="CherryStrap")
-    cert = createCertificate(req, (cacert, cakey), serial, (0, 60 * 60 * 24 * 365 * 10)) # ten years
-
-    # Save the key and certificate to disk
+    names = "DNS:localhost,DNS:%s,IP:127.0.0.1" % socket.gethostname()
     try:
-        if not os.path.exists('keys'):
-            os.makedirs('keys')
-        with open('keys/server.key', "w+") as fp:
-            fp.write(crypto.dump_privatekey(crypto.FILETYPE_PEM, pkey))
-        with open('keys/server.crt', "w+") as fp:
-            fp.write(crypto.dump_certificate(crypto.FILETYPE_PEM, cert))
-    except IOError:
-        logger.error("Error creating SSL key and certificate")
+        for path in (ssl_cert, ssl_key):
+            os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+        # openssl makes the key file readable by its owner only
+        subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048",
+            "-nodes", "-sha256", "-days", "3650", "-subj", "/CN=CherryStrap",
+            "-addext", "subjectAltName=" + names,
+            "-keyout", ssl_key, "-out", ssl_cert],
+            check=True, capture_output=True, text=True)
+    except (OSError, subprocess.CalledProcessError) as e:
+        logger.error("Error creating SSL key and certificate: %s %s"
+            % (e, getattr(e, 'stderr', None) or ''))
+        # Neither file existed before, so don't leave half a pair behind
+        for path in (ssl_cert, ssl_key):
+            if os.path.exists(path):
+                os.remove(path)
         return False
 
+    logger.info("Created a self-signed certificate: %s" % ssl_cert)
     return True

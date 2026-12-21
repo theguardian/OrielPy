@@ -171,6 +171,13 @@ def initialize():
         HTTPS_ENABLED = check_setting_bool(CFG, 'Server', 'sslEnabled', False)
         HTTPS_KEY = check_setting_str(CFG, 'Server', 'sslKey', 'keys/server.key')
         HTTPS_CERT = check_setting_str(CFG, 'Server', 'sslCert', 'keys/server.crt')
+        # The default pair lives in the data directory, so that in Docker it
+        # is on the volume and outlasts the container. Use a pair in the old
+        # default place, next to the app, if there is one.
+        if (HTTPS_KEY, HTTPS_CERT) == ('keys/server.key', 'keys/server.crt') \
+                and not (os.path.exists(HTTPS_KEY) or os.path.exists(HTTPS_CERT)):
+            HTTPS_KEY = os.path.join(DATADIR, 'keys', 'server.key')
+            HTTPS_CERT = os.path.join(DATADIR, 'keys', 'server.crt')
         VERIFY_SSL = check_setting_bool(CFG, 'Server', 'sslVerify', True)
         LAUNCH_BROWSER = check_setting_bool(CFG, 'Server', 'launchBrowser', False)
 

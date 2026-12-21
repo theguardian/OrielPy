@@ -34,9 +34,10 @@ def initialize(options={}):
     https_key = options['sslKey']
 
     if https_enabled:
-        # If either the HTTPS certificate or key do not exist, try to make
-        # self-signed ones.
-        if not (https_cert and os.path.exists(https_cert)) or not (https_key and os.path.exists(https_key)):
+        # If neither the HTTPS certificate nor key exists, try to make
+        # self-signed ones. If only one is missing, leave the other alone: it
+        # may be the user's own.
+        if https_cert and https_key and not os.path.exists(https_cert) and not os.path.exists(https_key):
             if not create_https_certificates(https_cert, https_key):
                 logger.warn("Unable to create certificate and key. Disabling " \
                     "HTTPS")
